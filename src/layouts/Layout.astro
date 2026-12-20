@@ -1,33 +1,80 @@
 ---
+import { switchLocalePath, useTranslations, type Lang } from '../i18n';
+
 interface Props {
+	lang: Lang;
 	title?: string;
 	description?: string;
+	noindex?: boolean;
 }
 
-const {
-	title = 'KryptoPass — Your digital fortress of secrets',
-	description = 'A free, open-source password manager. Passwords and secure notes encrypted with OpenPGP, on devices you control.',
-} = Astro.props;
+const { lang, title, description, noindex = false } = Astro.props;
+const t = useTranslations(lang);
+const pageTitle = title ?? t.meta.title;
+const pageDescription = description ?? t.meta.description;
+
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const alternates = (['es', 'en'] as const).map((code) => ({
+	code,
+	href: new URL(switchLocalePath(Astro.url.pathname, code), Astro.site),
+}));
+const ogImage = new URL(lang === 'en' ? '/og-en.png' : '/og.png', Astro.site);
+
+const software = {
+	'@context': 'https://schema.org',
+	'@type': 'SoftwareApplication',
+	name: 'KryptoPass',
+	applicationCategory: 'SecurityApplication',
+	operatingSystem: 'Linux',
+	url: 'https://kryptopass.org/',
+	downloadUrl: 'https://github.com/KryptoPass/KryptoPass/releases',
+	license: 'https://spdx.org/licenses/GPL-3.0-or-later.html',
+	isAccessibleForFree: true,
+	offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+	sameAs: ['https://github.com/KryptoPass'],
+};
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="canonical" href={canonical} />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="canonical" href={canonical.href} />
+		{alternates.map((alt) => <link rel="alternate" hreflang={alt.code} href={alt.href} />)}
+		<link rel="alternate" hreflang="x-default" href={alternates[0].href} />
 		<meta name="generator" content={Astro.generator} />
-		<meta name="description" content={description} />
-		<meta name="theme-color" content="#1b6ca8" />
+		<meta name="description" content={pageDescription} />
+		{noindex && <meta name="robots" content="noindex" />}
+		<meta name="color-scheme" content="light dark" />
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#16191c" media="(prefers-color-scheme: dark)" />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="KryptoPass" />
-		<meta property="og:title" content={title} />
-		<meta property="og:description" content={description} />
-		<meta property="og:url" content={canonical} />
-		<meta name="twitter:card" content="summary" />
-		<title>{title}</title>
+		<meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} />
+		<meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_ES'} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={pageDescription} />
+		<meta property="og:url" content={canonical.href} />
+		<meta property="og:image" content={ogImage.href} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={pageTitle} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={pageDescription} />
+		<meta name="twitter:image" content={ogImage.href} />
+		<title>{pageTitle}</title>
+		{!noindex && <script type="application/ld+json" set:html={JSON.stringify(software)} />}
+		<script is:inline>
+			try {
+				var theme = localStorage.getItem('kp-theme');
+				if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+			} catch (error) {}
+			document.documentElement.classList.add('js');
+		</script>
 	</head>
 	<body>
 		<slot />
@@ -35,38 +82,107 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 </html>
 
 <style is:global>
+	/* Breeze-inspired tokens, anchored to the blue of the app icon. */
 	:root {
 		--bg: #ffffff;
-		--bg-soft: #f4f7fa;
-		--text: #14202b;
-		--muted: #52616f;
-		--line: #dfe5eb;
-		--accent: #1b6ca8;
-		--accent-strong: #145483;
-		--accent-soft: #e8f1f8;
-		--on-accent: #ffffff;
-		--warn-bg: #fff7e6;
-		--warn-line: #f0d39a;
-		--radius: 14px;
-		--max: 68rem;
+		--soft: #f5f7f8;
+		--surface: #ffffff;
+		--text: #232629;
+		--muted: #5b636a;
+		--line: #dde2e6;
+		--line-strong: #b9c2c9;
+		--brand: #1b6ca8;
+		--brand-strong: #145483;
+		--on-brand: #ffffff;
+		--accent: #1d99f3;
+		--tint: #eff7ff;
+		--tint-2: #d9ecfb;
+		--glow: rgba(29, 153, 243, 0.3);
+		--glow-2: rgba(27, 108, 168, 0.16);
+		--grid: rgba(27, 108, 168, 0.065);
+		--green-text: #2f7d2c;
+		--deep: #16293a;
+		--deep-2: #1b3a52;
+		--on-deep: #eff0f1;
+		--muted-deep: #b7c4cf;
+		--line-deep: rgba(239, 240, 241, 0.16);
+		--grid-deep: rgba(90, 169, 224, 0.13);
+		--accent-bright: #86c5ee;
+		--ok-deep: #8fd98a;
+		--warn-deep: #fdbc4b;
+		--shadow: 0 28px 60px -34px rgba(18, 36, 52, 0.45), 0 8px 22px -14px rgba(18, 36, 52, 0.22);
+		--r-sm: 3px;
+		--r: 5px;
+		--max: 74rem;
+		--font:
+			'Noto Sans', 'Noto Sans Display', system-ui, -apple-system, 'Segoe UI', Ubuntu, Cantarell,
+			sans-serif;
+		--mono: 'Noto Sans Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 		color-scheme: light;
 	}
 
 	@media (prefers-color-scheme: dark) {
-		:root {
-			--bg: #0f161d;
-			--bg-soft: #151f28;
-			--text: #e6edf3;
-			--muted: #9aa8b5;
-			--line: #24313d;
-			--accent: #5aa9e0;
-			--accent-strong: #84c1ec;
-			--accent-soft: #16293a;
-			--on-accent: #0b1218;
-			--warn-bg: #2a2416;
-			--warn-line: #5c4a22;
+		:root:not([data-theme='light']) {
+			--bg: #16191c;
+			--soft: #1b1f23;
+			--surface: #1e2226;
+			--text: #eff0f1;
+			--muted: #a4adb4;
+			--line: #30363b;
+			--line-strong: #4a545c;
+			--brand: #5aa9e0;
+			--brand-strong: #86c5ee;
+			--on-brand: #0b1218;
+			--accent: #1d99f3;
+			--tint: #16293a;
+			--tint-2: #1b3a52;
+			--glow: rgba(29, 153, 243, 0.17);
+			--glow-2: rgba(90, 169, 224, 0.1);
+			--grid: rgba(90, 169, 224, 0.075);
+			--green-text: #8fd98a;
+			--deep: #16293a;
+			--deep-2: #1b3a52;
+			--on-deep: #eff0f1;
+			--muted-deep: #b7c4cf;
+			--line-deep: rgba(239, 240, 241, 0.16);
+			--grid-deep: rgba(90, 169, 224, 0.13);
+			--accent-bright: #86c5ee;
+			--ok-deep: #8fd98a;
+			--warn-deep: #fdbc4b;
+			--shadow: 0 28px 60px -34px rgba(0, 0, 0, 0.75), 0 8px 22px -14px rgba(0, 0, 0, 0.55);
 			color-scheme: dark;
 		}
+	}
+
+	:root[data-theme='dark'] {
+		--bg: #16191c;
+		--soft: #1b1f23;
+		--surface: #1e2226;
+		--text: #eff0f1;
+		--muted: #a4adb4;
+		--line: #30363b;
+		--line-strong: #4a545c;
+		--brand: #5aa9e0;
+		--brand-strong: #86c5ee;
+		--on-brand: #0b1218;
+		--accent: #1d99f3;
+		--tint: #16293a;
+		--tint-2: #1b3a52;
+		--glow: rgba(29, 153, 243, 0.17);
+		--glow-2: rgba(90, 169, 224, 0.1);
+		--grid: rgba(90, 169, 224, 0.075);
+		--green-text: #8fd98a;
+		--deep: #16293a;
+		--deep-2: #1b3a52;
+		--on-deep: #eff0f1;
+		--muted-deep: #b7c4cf;
+		--line-deep: rgba(239, 240, 241, 0.16);
+		--grid-deep: rgba(90, 169, 224, 0.13);
+		--accent-bright: #86c5ee;
+		--ok-deep: #8fd98a;
+		--warn-deep: #fdbc4b;
+		--shadow: 0 28px 60px -34px rgba(0, 0, 0, 0.75), 0 8px 22px -14px rgba(0, 0, 0, 0.55);
+		color-scheme: dark;
 	}
 
 	*,
@@ -78,57 +194,78 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 	html {
 		-webkit-text-size-adjust: 100%;
 		scroll-behavior: smooth;
+		scroll-padding-top: 5.5rem;
 	}
 
 	body {
 		margin: 0;
 		background: var(--bg);
 		color: var(--text);
-		font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans', Ubuntu, Cantarell, sans-serif;
+		font-family: var(--font);
 		font-size: 1.0625rem;
 		line-height: 1.65;
 		text-rendering: optimizeLegibility;
-	}
-
-	a {
-		color: var(--accent);
-		text-underline-offset: 0.18em;
-	}
-
-	a:hover {
-		color: var(--accent-strong);
-	}
-
-	:focus-visible {
-		outline: 3px solid var(--accent);
-		outline-offset: 3px;
-		border-radius: 6px;
+		-webkit-font-smoothing: antialiased;
+		overflow-x: clip;
 	}
 
 	h1,
 	h2,
 	h3 {
-		line-height: 1.2;
-		letter-spacing: -0.015em;
 		margin: 0;
+		font-weight: 700;
+		line-height: 1.15;
+		letter-spacing: -0.02em;
 	}
 
 	p {
 		margin: 0;
 	}
 
+	img,
+	svg {
+		display: block;
+	}
+
+	a {
+		color: var(--brand);
+		text-underline-offset: 0.18em;
+	}
+
+	a:hover {
+		color: var(--brand-strong);
+	}
+
 	code {
-		font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, monospace;
+		font-family: var(--mono);
 		font-size: 0.92em;
-		background: var(--bg-soft);
+		background: var(--soft);
 		border: 1px solid var(--line);
-		border-radius: 6px;
+		border-radius: 3px;
 		padding: 0.05em 0.35em;
+	}
+
+	::selection {
+		background: var(--tint-2);
+		color: var(--text);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+		border-radius: 2px;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		html {
 			scroll-behavior: auto;
+		}
+
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			transition-duration: 0.01ms !important;
 		}
 	}
 </style>
