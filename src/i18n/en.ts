@@ -12,6 +12,7 @@ const en: typeof es = {
 		product: 'Product',
 		security: 'Security',
 		download: 'Download',
+		docs: 'Docs',
 		community: 'Community',
 		github: 'KryptoPass on GitHub',
 		theme: 'Switch between light and dark theme',
@@ -19,6 +20,11 @@ const en: typeof es = {
 		languageCode: 'ES',
 		menu: 'Menu',
 		closeMenu: 'Close menu',
+	},
+	banner: {
+		text: 'KryptoPass 1.0 is out now: installation, usage and security guides in the documentation.',
+		link: 'Read the documentation',
+		close: 'Dismiss announcement',
 	},
 	hero: {
 		tags: ['Free software', 'No account', 'OpenPGP encryption'],

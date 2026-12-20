@@ -72,6 +72,8 @@ const software = {
 			try {
 				var theme = localStorage.getItem('kp-theme');
 				if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+				if (localStorage.getItem('kp-banner-1.0') === 'closed')
+					document.documentElement.classList.add('banner-dismissed');
 			} catch (error) {}
 			document.documentElement.classList.add('js');
 		</script>
@@ -212,6 +214,10 @@ const software = {
 		text-rendering: optimizeLegibility;
 		-webkit-font-smoothing: antialiased;
 		overflow-x: clip;
+	}
+
+	html.banner-dismissed .banner {
+		display: none;
 	}
 
 	h1,

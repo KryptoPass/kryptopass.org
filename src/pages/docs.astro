@@ -1,0 +1,19 @@
+---
+const target = 'https://docs.kryptopass.org/';
+---
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<title>Documentación de KryptoPass</title>
+		<meta http-equiv="refresh" content={`0; url=${target}`} />
+		<link rel="canonical" href={target} />
+		<meta name="robots" content="noindex" />
+		<script is:inline define:vars={{ target }}>
+			window.location.replace(target + window.location.hash);
+		</script>
+	</head>
+	<body>
+		<p>La documentación está en <a href={target}>docs.kryptopass.org</a>.</p>
+	</body>
+</html>

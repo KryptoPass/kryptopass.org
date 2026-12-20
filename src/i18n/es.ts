@@ -10,6 +10,7 @@ const es = {
 		product: 'Producto',
 		security: 'Seguridad',
 		download: 'Descargar',
+		docs: 'Docs',
 		community: 'Comunidad',
 		github: 'KryptoPass en GitHub',
 		theme: 'Cambiar entre tema claro y oscuro',
@@ -17,6 +18,11 @@ const es = {
 		languageCode: 'EN',
 		menu: 'Menú',
 		closeMenu: 'Cerrar menú',
+	},
+	banner: {
+		text: 'KryptoPass 1.0 ya está disponible: guía de instalación, uso y seguridad en la documentación.',
+		link: 'Leer la documentación',
+		close: 'Cerrar aviso',
 	},
 	hero: {
 		tags: ['Software libre', 'Sin cuentas', 'Cifrado OpenPGP'],

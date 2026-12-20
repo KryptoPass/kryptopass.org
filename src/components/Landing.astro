@@ -34,6 +34,7 @@ const navLinks = [
 	{ href: '#product', label: t.nav.product },
 	{ href: '#security', label: t.nav.security },
 	{ href: '#download', label: t.nav.download },
+	{ href: '/docs', label: t.nav.docs },
 	{ href: '#community', label: t.nav.community },
 ];
 
@@ -135,6 +136,18 @@ const wavePacket = polyline(
 </div>
 
 <a class="skip-link" href="#main">{t.nav.skip}</a>
+
+<div class="banner" data-banner>
+	<div class="wrap banner__inner">
+		<p class="banner__text">
+			{t.banner.text}
+			<a class="banner__link" href="/docs">{t.banner.link} <span aria-hidden="true">→</span></a>
+		</p>
+		<button type="button" class="banner__close" data-banner-close aria-label={t.banner.close} title={t.banner.close}>
+			<Icon name="close" size={15} />
+		</button>
+	</div>
+</div>
 
 <header class="nav" data-header>
 	<div class="wrap nav__inner">
@@ -1052,7 +1065,15 @@ const wavePacket = polyline(
 		document.addEventListener('click', (event) => {
 			if (menu.open && !menu.contains(event.target as Node)) menu.removeAttribute('open');
 		});
-		const desktop = window.matchMedia('(min-width: 56rem)');
+		const bannerClose = document.querySelector<HTMLButtonElement>('[data-banner-close]');
+	bannerClose?.addEventListener('click', () => {
+		try {
+			localStorage.setItem('kp-banner-1.0', 'closed');
+		} catch (error) {}
+		document.documentElement.classList.add('banner-dismissed');
+	});
+
+	const desktop = window.matchMedia('(min-width: 56rem)');
 		desktop.addEventListener('change', (event) => {
 			if (event.matches) menu.removeAttribute('open');
 		});
@@ -1298,6 +1319,74 @@ const wavePacket = polyline(
 			opacity: 0.45;
 			transform: scale(0.72);
 		}
+	}
+
+	/* ---------- Banner ---------- */
+
+	.banner {
+		position: relative;
+		z-index: 40;
+		background: #145483;
+		border-bottom: 1px solid #0f3b5d;
+		color: #ffffff;
+		font-family: var(--font);
+		font-size: 0.86rem;
+		line-height: 1.45;
+	}
+
+	.banner__inner {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 2.6rem;
+		padding-block: 0.5rem;
+		padding-inline: 2.25rem;
+	}
+
+	.banner__text {
+		text-align: center;
+		text-wrap: pretty;
+	}
+
+	.banner__link {
+		color: #ffffff;
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		white-space: nowrap;
+	}
+
+	.banner__link:hover {
+		color: #bfe0f7;
+	}
+
+	.banner__close {
+		position: absolute;
+		right: 0;
+		top: 50%;
+		transform: translateY(-50%);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
+		border: 0;
+		border-radius: var(--r-sm);
+		background: transparent;
+		color: #ffffff;
+		cursor: pointer;
+	}
+
+	.banner__close:hover {
+		background: #1b6ca8;
+	}
+
+	.banner__link:focus-visible,
+	.banner__close:focus-visible {
+		outline: 2px solid #ffffff;
+		outline-offset: 2px;
 	}
 
 	/* ---------- Navigation ---------- */
@@ -2946,6 +3035,19 @@ const wavePacket = polyline(
 	}
 
 	@media (max-width: 52rem) {
+		.banner__inner {
+			justify-content: flex-start;
+			padding-inline: clamp(1.25rem, 3vw, 2.5rem) 2.75rem;
+		}
+
+		.banner__text {
+			text-align: left;
+		}
+
+		.banner__close {
+			top: 0.3rem;
+			transform: none;
+		}
 	}
 
 	@media (max-width: 44rem) {
