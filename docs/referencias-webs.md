@@ -143,10 +143,12 @@ Referencias abiertas con el navegador y qué se llevó de cada una:
 - Radios pequeños (2–5 px), sin píldoras; botones y marcos rectos.
 - Fondo vivo: retícula global de 76 px en un canvas fijo (mismo color, paso y
   máscara radial que antes) que se deforma por gravedad alrededor de cualquier
-  elemento marcado con `data-gravity` —la captura del hero, los dos botones de
-  acción del hero y el panel de vista previa del producto—: cada punto de la
-  malla se atrae hacia el rectángulo marcado como si fuera una masa pesada
-  sobre una lámina de espacio-tiempo,
+  elemento marcado con `data-gravity`: cada punto de la malla se atrae hacia el
+  rectángulo marcado como si fuera una masa pesada sobre una lámina de
+  espacio-tiempo. `data-gravity` admite un número de masa (1 por defecto): la
+  atracción escala linealmente y el radio de influencia con su raíz cuadrada.
+  Ahora mismo: captura del hero `1.35`, panel de vista previa `0.9`, botón
+  principal `0.6` y enlace secundario `0.45`.
   con caída cuadrática y radio proporcional al tamaño del elemento; el resto de
   la malla queda igual. Sin relleno ni cajas. Además: orbes de luz que derivan
   despacio, grano sutil, curvas de puntitos en el hero (onda de dos armónicos

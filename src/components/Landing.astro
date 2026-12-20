@@ -269,11 +269,11 @@ const wavePacket = polyline(
 			<p class="hero__lead" data-reveal style="--d: 380ms">{t.hero.lead}</p>
 
 			<div class="hero__actions" data-reveal style="--d: 460ms">
-				<a class="btn btn--primary" href={releases} data-gravity>
+				<a class="btn btn--primary" href={releases} data-gravity="0.6">
 					<Icon name="download" size={18} />
 					{t.hero.download}
 				</a>
-				<a class="link-arrow" href="#security" data-gravity>
+				<a class="link-arrow" href="#security" data-gravity="0.45">
 					{t.hero.how}
 					<span aria-hidden="true">↓</span>
 				</a>
@@ -289,7 +289,7 @@ const wavePacket = polyline(
 					<span class="mono">{t.hero.calloutEncrypted} <i>+</i></span>
 				</div>
 				<div class="hero__shot" data-parallax="0.035">
-					<div class="shot-frame" data-gravity>
+					<div class="shot-frame" data-gravity="1.35">
 						<Picture
 							src={vaultShot}
 							formats={['avif', 'webp']}
@@ -338,7 +338,7 @@ const wavePacket = polyline(
 					</h2>
 					<p class="lead" data-reveal style="--d: 120ms">{t.features.lead}</p>
 
-					<div class="preview" data-preview data-reveal style="--d: 180ms" aria-hidden="true" data-gravity>
+					<div class="preview" data-preview data-reveal style="--d: 180ms" aria-hidden="true" data-gravity="0.9">
 						<div class="preview__bar">
 							<span class="preview__lights"><i></i><i></i><i></i></span>
 							<span class="preview__title">{p.title}</span>
@@ -702,12 +702,16 @@ const wavePacket = polyline(
 	/* Global background grid: the same 76px mesh, drawn on a fixed canvas
 	   so any element marked with [data-gravity] bends it like a heavy mass
 	   on a rubber sheet (2D spacetime well). Style (color, spacing, mask)
-	   is unchanged; only the geometry near marked elements is displaced. */
+	   is unchanged; only the geometry near marked elements is displaced.
+	   data-gravity takes an optional mass number (1 by default): pull scales
+	   linearly with mass and the influence radius with its square root. */
 	const gridCanvas = document.querySelector<HTMLCanvasElement>('[data-grid-canvas]');
 	const gravityEls = [...document.querySelectorAll<HTMLElement>('[data-gravity]')];
 	const gridBands = [...document.querySelectorAll<HTMLElement>('[data-grid-band]')];
 	const GRID_STEP = 76;
 	const GRID_PULL = 0.78;
+	const GRID_PULL_MAX = 0.88;
+	const GRID_MASS_MAX = 3;
 	let gridReady = false;
 	let gridCtx: CanvasRenderingContext2D | null = null;
 	let gridW = 0;
@@ -738,14 +742,26 @@ const wavePacket = polyline(
 		ctx.lineJoin = 'round';
 		ctx.lineCap = 'round';
 
-		const masses: { left: number; top: number; right: number; bottom: number; radius: number }[] = [];
+		const masses: {
+			left: number;
+			top: number;
+			right: number;
+			bottom: number;
+			radius: number;
+			pull: number;
+		}[] = [];
 		for (const el of gravityEls) {
 			const r = el.getBoundingClientRect();
 			if (r.width === 0 || r.height === 0) continue;
-			const radius = Math.min(300, Math.max(140, Math.max(r.width, r.height) * 0.25));
+			const rawMass = parseFloat(el.dataset.gravity || '1');
+			const mass = Number.isFinite(rawMass) ? Math.min(Math.max(rawMass, 0), GRID_MASS_MAX) : 1;
+			if (mass === 0) continue;
+			const baseRadius = Math.min(300, Math.max(140, Math.max(r.width, r.height) * 0.25));
+			const radius = baseRadius * Math.sqrt(mass);
+			const pull = Math.min(GRID_PULL_MAX, GRID_PULL * mass);
 			if (r.bottom < -radius || r.top > gridH + radius || r.right < -radius || r.left > gridW + radius)
 				continue;
-			masses.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, radius });
+			masses.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, radius, pull });
 		}
 
 		if (!masses.length) {
@@ -773,7 +789,7 @@ const wavePacket = polyline(
 				const dist = Math.hypot(dx, dy);
 				if (dist <= 0.01 || dist >= m.radius) continue;
 				const falloff = 1 - dist / m.radius;
-				const pull = GRID_PULL * falloff * falloff;
+				const pull = m.pull * falloff * falloff;
 				px += dx * pull;
 				py += dy * pull;
 			}
