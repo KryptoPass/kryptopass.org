@@ -37,7 +37,6 @@ const en: typeof es = {
 		calloutEncrypted: 'Encrypted with OpenPGP',
 		calloutLocal: 'Only on your devices',
 		scroll: 'Scroll',
-		figure: 'Fig. 01 — Vault',
 	},
 	ticker: [
 		'OpenPGP',

@@ -35,7 +35,6 @@ const es = {
 		calloutEncrypted: 'Cifrado con OpenPGP',
 		calloutLocal: 'Solo en tu equipo',
 		scroll: 'Desplaza',
-		figure: 'Fig. 01 — Bóveda',
 	},
 	ticker: [
 		'OpenPGP',

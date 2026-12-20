@@ -102,7 +102,8 @@ Referencias abiertas con el navegador y qué se llevó de cada una:
   papel que sostiene la página entera, sin tarjetas ni bordes entre secciones;
   las anotaciones van en monoespaciada con marcas `+`; el footer invierte a
   "blueprint" con un wordmark gigante. Aplicado: retícula global + `.section`
-  sin cajas, `FIG. 01 — BÓVEDA` y llamadas con `+`, footer azul con
+  sin cajas, llamadas con `+` y una malla transparente tipo celosía desplazada
+  tras la captura del hero, footer azul con
   `KRYPTOPASS` a sangre.
 - **Beker - Guiramand & Associates** (`bgslaw.ch`): áreas de práctica como
   índice editorial: número, regla de 1 px, título grande, microdescripción y
@@ -141,12 +142,14 @@ Referencias abiertas con el navegador y qué se llevó de cada una:
   descripción y flecha animada; los repos van en una tabla de reglas finas.
 - Radios pequeños (2–5 px), sin píldoras; botones y marcos rectos.
 - Fondo vivo: retícula técnica, orbes de luz que derivan despacio, grano sutil,
-  curvas de puntitos en el hero (onda de dos armónicos arriba y abajo, deriva
-  senoidal media, curva de Edwards25519 de Ed25519, figura de Lissajous 3:2 y
-  un paquete de ondas gaussiano; todas calculadas en build time y sin
-  etiquetas ni fórmulas visibles) y un parallax muy leve con el ratón. Nada de
-  `filter: blur()` ni `backdrop-filter` (caros de pintar; provocaban capturas
-  lentas y frames en blanco).
+  malla transparente tipo celosía de ingeniería tras la captura del hero (celdas
+  de 76px / φ respecto a la retícula del fondo, con cruces diagonales y nodos,
+  sin relleno), curvas de puntitos en el hero (onda de dos armónicos arriba y
+  abajo, deriva senoidal media, curva de Edwards25519 de Ed25519, figura de
+  Lissajous 3:2 y un paquete de ondas gaussiano; todas calculadas en build time
+  y sin etiquetas ni fórmulas visibles) y un parallax muy leve con el ratón.
+  Nada de `filter: blur()` ni `backdrop-filter` (caros de pintar; provocaban
+  capturas lentas y frames en blanco).
 - Motion de scroll: reveals escalonados, parallax suave en las capturas,
   marquee de especificaciones, barra de progreso, scrollspy en el nav y
   animaciones desactivadas con `prefers-reduced-motion`. Sin JS todo queda

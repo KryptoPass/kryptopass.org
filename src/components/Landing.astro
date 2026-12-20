@@ -43,6 +43,10 @@ const communityLinks = [
 	{ ...t.community.roadmap, href: roadmap },
 ];
 
+const PHI = (1 + Math.sqrt(5)) / 2;
+const GLOBAL_GRID = 76; // px de la retícula del fondo
+const MESH_CELL = GLOBAL_GRID / PHI; // ≈ 46.97px: celda en proporción áurea con el fondo
+
 const p = t.features.preview;
 
 /* ------------------------------------------------------------------
@@ -285,11 +289,32 @@ const wavePacket = polyline(
 		<div class="wrap hero__stage" data-reveal style="--d: 600ms">
 			<figure class="hero__figure">
 				<div class="hero__figure-meta" aria-hidden="true">
-					<span class="mono">{t.hero.figure}</span>
 					<span class="hero__figure-rule"></span>
 					<span class="mono">{t.hero.calloutEncrypted} <i>+</i></span>
 				</div>
 				<div class="hero__shot" data-parallax="0.035">
+					<span class="hero__mesh" aria-hidden="true">
+						<svg width="100%" height="100%" focusable="false">
+							<defs>
+								<pattern
+									id="hero-mesh"
+									width={MESH_CELL.toFixed(2)}
+									height={MESH_CELL.toFixed(2)}
+									patternUnits="userSpaceOnUse"
+								>
+									<path
+										class="mesh-grid"
+										d={`M 0.5 0 V ${MESH_CELL.toFixed(2)} M 0 0.5 H ${MESH_CELL.toFixed(2)}`}></path>
+									<path
+										class="mesh-brace"
+										d={`M 0.5 0.5 L ${MESH_CELL.toFixed(2)} ${MESH_CELL.toFixed(2)} M ${MESH_CELL.toFixed(2)} 0.5 L 0.5 ${MESH_CELL.toFixed(2)}`}
+									></path>
+									<circle class="mesh-node" cx="0.5" cy="0.5" r="1.35"></circle>
+								</pattern>
+							</defs>
+							<rect width="100%" height="100%" fill="url(#hero-mesh)"></rect>
+						</svg>
+					</span>
 					<div class="shot-frame">
 						<Picture
 							src={vaultShot}
@@ -1740,16 +1765,36 @@ const wavePacket = polyline(
 		isolation: isolate;
 	}
 
-	.hero__shot::before {
-		content: '';
+	.hero__mesh {
 		position: absolute;
 		z-index: -1;
-		inset: 20px -18px -20px 20px;
-		border: 1px solid var(--line);
-		background-image:
-			linear-gradient(var(--grid) 1px, transparent 1px),
-			linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-		background-size: 22px 22px;
+		inset: 24px calc(-1 * var(--mesh-cell)) calc(-1 * var(--mesh-cell)) 24px;
+		overflow: hidden;
+		border: 1px solid var(--mesh-line);
+		border-radius: var(--r);
+		background: transparent;
+	}
+
+	.hero__mesh svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.hero__mesh :global(.mesh-grid) {
+		fill: none;
+		stroke: var(--mesh-line);
+		stroke-width: 1;
+	}
+
+	.hero__mesh :global(.mesh-brace) {
+		fill: none;
+		stroke: var(--mesh-soft);
+		stroke-width: 1;
+	}
+
+	.hero__mesh :global(.mesh-node) {
+		fill: var(--mesh-line);
 	}
 
 	.shot-frame {
@@ -1772,7 +1817,7 @@ const wavePacket = polyline(
 		display: flex;
 		align-items: center;
 		gap: 1rem;
-		margin-top: 0.85rem;
+		margin-top: calc(var(--mesh-cell) + 1.1rem);
 		color: var(--muted);
 	}
 
@@ -3120,16 +3165,12 @@ const wavePacket = polyline(
 			gap: 0.35rem 0.75rem;
 		}
 
-		.hero__figure-rule {
-			display: none;
+		.hero__mesh {
+			inset: 14px -16px -16px 14px;
 		}
 
-		.hero__figure-meta .mono:last-child {
-			width: 100%;
-		}
-
-		.hero__shot::before {
-			inset: 12px -8px -12px 12px;
+		.hero__caption {
+			margin-top: 2.85rem;
 		}
 
 		.notes {
