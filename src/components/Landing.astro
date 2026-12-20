@@ -43,10 +43,6 @@ const communityLinks = [
 	{ ...t.community.roadmap, href: roadmap },
 ];
 
-const PHI = (1 + Math.sqrt(5)) / 2;
-const GLOBAL_GRID = 76; // px de la retícula del fondo
-const MESH_CELL = GLOBAL_GRID / PHI; // ≈ 46.97px: celda en proporción áurea con el fondo
-
 const p = t.features.preview;
 
 /* ------------------------------------------------------------------
@@ -132,7 +128,7 @@ const wavePacket = polyline(
 ---
 
 <div class="site-bg" aria-hidden="true">
-	<div class="site-bg__grid"></div>
+	<canvas class="site-bg__grid" data-grid-canvas></canvas>
 	<div class="orb orb--a"></div>
 	<div class="orb orb--b"></div>
 	<div class="orb orb--c"></div>
@@ -293,29 +289,7 @@ const wavePacket = polyline(
 					<span class="mono">{t.hero.calloutEncrypted} <i>+</i></span>
 				</div>
 				<div class="hero__shot" data-parallax="0.035">
-					<span class="hero__mesh" aria-hidden="true">
-						<svg width="100%" height="100%" focusable="false">
-							<defs>
-								<pattern
-									id="hero-mesh"
-									width={MESH_CELL.toFixed(2)}
-									height={MESH_CELL.toFixed(2)}
-									patternUnits="userSpaceOnUse"
-								>
-									<path
-										class="mesh-grid"
-										d={`M 0.5 0 V ${MESH_CELL.toFixed(2)} M 0 0.5 H ${MESH_CELL.toFixed(2)}`}></path>
-									<path
-										class="mesh-brace"
-										d={`M 0.5 0.5 L ${MESH_CELL.toFixed(2)} ${MESH_CELL.toFixed(2)} M ${MESH_CELL.toFixed(2)} 0.5 L 0.5 ${MESH_CELL.toFixed(2)}`}
-									></path>
-									<circle class="mesh-node" cx="0.5" cy="0.5" r="1.35"></circle>
-								</pattern>
-							</defs>
-							<rect width="100%" height="100%" fill="url(#hero-mesh)"></rect>
-						</svg>
-					</span>
-					<div class="shot-frame">
+					<div class="shot-frame" data-gravity>
 						<Picture
 							src={vaultShot}
 							formats={['avif', 'webp']}
@@ -364,7 +338,7 @@ const wavePacket = polyline(
 					</h2>
 					<p class="lead" data-reveal style="--d: 120ms">{t.features.lead}</p>
 
-					<div class="preview" data-preview data-reveal style="--d: 180ms" aria-hidden="true">
+					<div class="preview" data-preview data-reveal style="--d: 180ms" aria-hidden="true" data-gravity>
 						<div class="preview__bar">
 							<span class="preview__lights"><i></i><i></i><i></i></span>
 							<span class="preview__title">{p.title}</span>
@@ -725,6 +699,130 @@ const wavePacket = polyline(
 	let pinnedFeature: number | null = null;
 	let ticking = false;
 
+	/* Global background grid: the same 76px mesh, drawn on a fixed canvas
+	   so any element marked with [data-gravity] bends it like a heavy mass
+	   on a rubber sheet (2D spacetime well). Style (color, spacing, mask)
+	   is unchanged; only the geometry near marked elements is displaced. */
+	const gridCanvas = document.querySelector<HTMLCanvasElement>('[data-grid-canvas]');
+	const gravityEls = [...document.querySelectorAll<HTMLElement>('[data-gravity]')];
+	const GRID_STEP = 76;
+	const GRID_PULL = 0.78;
+	let gridReady = false;
+	let gridCtx: CanvasRenderingContext2D | null = null;
+	let gridW = 0;
+	let gridH = 0;
+	let gridColor = 'rgba(27, 108, 168, 0.065)';
+
+	function refreshGridColor() {
+		gridColor =
+			getComputedStyle(document.documentElement).getPropertyValue('--grid').trim() || gridColor;
+	}
+
+	function resizeGridCanvas() {
+		if (!gridCanvas || !gridCtx) return;
+		const dpr = Math.min(window.devicePixelRatio || 1, 2);
+		gridW = window.innerWidth;
+		gridH = window.innerHeight;
+		gridCanvas.width = Math.round(gridW * dpr);
+		gridCanvas.height = Math.round(gridH * dpr);
+		gridCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+	}
+
+	function drawGrid() {
+		if (!gridReady || !gridCtx) return;
+		const ctx = gridCtx;
+		ctx.clearRect(0, 0, gridW, gridH);
+		ctx.strokeStyle = gridColor;
+		ctx.lineWidth = 1;
+		ctx.lineJoin = 'round';
+		ctx.lineCap = 'round';
+
+		const masses: { left: number; top: number; right: number; bottom: number; radius: number }[] = [];
+		for (const el of gravityEls) {
+			const r = el.getBoundingClientRect();
+			if (r.width === 0 || r.height === 0) continue;
+			const radius = Math.min(300, Math.max(140, Math.max(r.width, r.height) * 0.25));
+			if (r.bottom < -radius || r.top > gridH + radius || r.right < -radius || r.left > gridW + radius)
+				continue;
+			masses.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, radius });
+		}
+
+		if (!masses.length) {
+			ctx.beginPath();
+			for (let x = 0; x <= gridW; x += GRID_STEP) {
+				ctx.moveTo(x + 0.5, 0);
+				ctx.lineTo(x + 0.5, gridH);
+			}
+			for (let y = 0; y <= gridH; y += GRID_STEP) {
+				ctx.moveTo(0, y + 0.5);
+				ctx.lineTo(gridW, y + 0.5);
+			}
+			ctx.stroke();
+			return;
+		}
+
+		const displace = (x: number, y: number): [number, number] => {
+			let px = x;
+			let py = y;
+			for (const m of masses) {
+				const qx = Math.min(Math.max(px, m.left), m.right);
+				const qy = Math.min(Math.max(py, m.top), m.bottom);
+				const dx = qx - px;
+				const dy = qy - py;
+				const dist = Math.hypot(dx, dy);
+				if (dist <= 0.01 || dist >= m.radius) continue;
+				const falloff = 1 - dist / m.radius;
+				const pull = GRID_PULL * falloff * falloff;
+				px += dx * pull;
+				py += dy * pull;
+			}
+			return [px, py];
+		};
+
+		const sample = 9;
+		const pad = 36;
+		for (let x = 0; x <= gridW; x += GRID_STEP) {
+			ctx.beginPath();
+			for (let y = -pad; y <= gridH + pad; y += sample) {
+				const [px, py] = displace(x + 0.5, y);
+				if (y === -pad) ctx.moveTo(px, py);
+				else ctx.lineTo(px, py);
+			}
+			ctx.stroke();
+		}
+		for (let y = 0; y <= gridH; y += GRID_STEP) {
+			ctx.beginPath();
+			for (let x = -pad; x <= gridW + pad; x += sample) {
+				const [px, py] = displace(x, y + 0.5);
+				if (x === -pad) ctx.moveTo(px, py);
+				else ctx.lineTo(px, py);
+			}
+			ctx.stroke();
+		}
+	}
+
+	if (gridCanvas) {
+		gridCtx = gridCanvas.getContext('2d');
+		gridReady = !!gridCtx;
+		if (gridReady) {
+			refreshGridColor();
+			resizeGridCanvas();
+			drawGrid();
+			window.addEventListener('resize', () => {
+				resizeGridCanvas();
+				drawGrid();
+			});
+			new MutationObserver(() => {
+				refreshGridColor();
+				drawGrid();
+			}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+			window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+				refreshGridColor();
+				drawGrid();
+			});
+		}
+	}
+
 	function setFeature(index: number) {
 		if (index === activeFeature) return;
 		activeFeature = index;
@@ -782,6 +880,8 @@ const wavePacket = polyline(
 			});
 			if (min !== Infinity) setFeature(nearest);
 		}
+
+		drawGrid();
 	}
 
 	function requestTick() {
@@ -1039,12 +1139,19 @@ const wavePacket = polyline(
 	.site-bg__grid {
 		position: absolute;
 		inset: 0;
+		display: block;
+		width: 100%;
+		height: 100%;
 		background-image:
 			linear-gradient(var(--grid) 1px, transparent 1px),
 			linear-gradient(90deg, var(--grid) 1px, transparent 1px);
 		background-size: 76px 76px;
 		-webkit-mask-image: radial-gradient(ellipse 95% 70% at 50% 22%, #000 32%, transparent 100%);
 		mask-image: radial-gradient(ellipse 95% 70% at 50% 22%, #000 32%, transparent 100%);
+	}
+
+	:global(html.js) .site-bg__grid {
+		background-image: none;
 	}
 
 	.orb {
@@ -1765,38 +1872,6 @@ const wavePacket = polyline(
 		isolation: isolate;
 	}
 
-	.hero__mesh {
-		position: absolute;
-		z-index: -1;
-		inset: 24px calc(-1 * var(--mesh-cell)) calc(-1 * var(--mesh-cell)) 24px;
-		overflow: hidden;
-		border: 1px solid var(--mesh-line);
-		border-radius: var(--r);
-		background: transparent;
-	}
-
-	.hero__mesh svg {
-		display: block;
-		width: 100%;
-		height: 100%;
-	}
-
-	.hero__mesh :global(.mesh-grid) {
-		fill: none;
-		stroke: var(--mesh-line);
-		stroke-width: 1;
-	}
-
-	.hero__mesh :global(.mesh-brace) {
-		fill: none;
-		stroke: var(--mesh-soft);
-		stroke-width: 1;
-	}
-
-	.hero__mesh :global(.mesh-node) {
-		fill: var(--mesh-line);
-	}
-
 	.shot-frame {
 		position: relative;
 		overflow: hidden;
@@ -1817,7 +1892,7 @@ const wavePacket = polyline(
 		display: flex;
 		align-items: center;
 		gap: 1rem;
-		margin-top: calc(var(--mesh-cell) + 1.1rem);
+		margin-top: 1.65rem;
 		color: var(--muted);
 	}
 
@@ -3165,12 +3240,8 @@ const wavePacket = polyline(
 			gap: 0.35rem 0.75rem;
 		}
 
-		.hero__mesh {
-			inset: 14px -16px -16px 14px;
-		}
-
 		.hero__caption {
-			margin-top: 2.85rem;
+			margin-top: 1.45rem;
 		}
 
 		.notes {
