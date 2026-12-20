@@ -15,6 +15,7 @@ const langHref = switchLocalePath(Astro.url.pathname, next);
 const github = 'https://github.com/KryptoPass';
 const app = `${github}/KryptoPass`;
 const releases = `${app}/releases`;
+const androidReleases = `${github}/kryptopass-android/releases`;
 const buildDocs = `${app}/blob/main/BUILD.md`;
 const roadmap = `${app}/blob/main/docs/hoja-de-ruta.md`;
 const discord = 'https://discord.gg/aNxcgzfwKG';
@@ -550,9 +551,21 @@ const wavePacket = polyline(
 					</h2>
 					<p class="lead lead--deep" data-reveal style="--d: 120ms">{t.download.lead}</p>
 					<div class="download__actions" data-reveal style="--d: 180ms">
-						<a class="btn btn--light" href={releases}>
-							<Icon name="download" size={18} />
-							{t.download.primary}
+						<a
+							class="btn btn--light download__platform"
+							href={releases}
+							aria-label={t.download.linuxLabel}
+						>
+							<Icon name="linux" size={22} />
+							{t.download.linux}
+						</a>
+						<a
+							class="btn btn--light download__platform"
+							href={androidReleases}
+							aria-label={t.download.androidLabel}
+						>
+							<Icon name="android" size={22} />
+							{t.download.android}
 						</a>
 						<a class="link-arrow link-arrow--deep" href={buildDocs}>
 							{t.download.secondary}
@@ -2852,6 +2865,14 @@ const wavePacket = polyline(
 		align-items: center;
 		gap: 1rem 1.75rem;
 		margin-top: 2.3rem;
+	}
+
+	.download__platform :global(svg) {
+		transform: none;
+	}
+
+	.download__platform:hover :global(svg) {
+		transform: scale(1.08);
 	}
 
 	.download__fine {
