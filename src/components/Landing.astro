@@ -488,12 +488,12 @@ const wavePacket = polyline(
 							<span class="compare__label" role="rowheader">{row.label}</span>
 							<span class="compare__value compare__value--kp" role="cell">
 								<span class="compare__tag">{t.compare.columns[0]}</span>
-								<span class="compare__mark" aria-hidden="true">+</span>
+								<span class="compare__mark" aria-hidden="true"><Icon name="check" size={13} /></span>
 								{row.kp}
 							</span>
 							<span class="compare__value compare__value--other" role="cell">
 								<span class="compare__tag">{t.compare.columns[1]}</span>
-								<span class="compare__mark" aria-hidden="true">–</span>
+								<span class="compare__mark" aria-hidden="true"><Icon name="close" size={12} /></span>
 								{row.other}
 							</span>
 						</div>
@@ -2697,23 +2697,23 @@ const wavePacket = polyline(
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 1.1rem;
-		height: 1.1rem;
-		margin-top: 0.16rem;
+		width: 1.25rem;
+		height: 1.25rem;
+		margin-top: 0.08rem;
 		border: 1px solid currentColor;
-		border-radius: 2px;
-		font-family: var(--mono);
-		font-size: 0.72rem;
-		font-weight: 500;
+		border-radius: 50%;
 		line-height: 1;
 	}
 
 	.compare__value--kp .compare__mark {
 		color: var(--accent-bright);
+		border-color: rgba(134, 197, 238, 0.45);
+		background: rgba(134, 197, 238, 0.12);
 	}
 
 	.compare__value--other .compare__mark {
 		color: var(--muted-deep);
+		border-color: rgba(183, 196, 207, 0.35);
 	}
 
 	.compare__tag {
@@ -3373,13 +3373,16 @@ const wavePacket = polyline(
 		}
 
 		.compare__value {
-			flex-wrap: wrap;
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			column-gap: 0.5rem;
+			row-gap: 0.2rem;
 			font-size: 0.9rem;
 		}
 
 		.compare__tag {
 			display: block;
-			flex-basis: 100%;
+			grid-column: 1 / -1;
 			margin-bottom: -0.05rem;
 			color: var(--muted-deep);
 			font-family: var(--mono);
