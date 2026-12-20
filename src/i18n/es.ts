@@ -31,11 +31,42 @@ const es = {
 		download: 'Descargar',
 		how: 'Cómo protege tus datos',
 		meta: 'Para KDE Plasma (Linux) · 1.0 · GPL-3.0',
-		shotAlt:
-			'Ventana de KryptoPass con la lista de entradas y el detalle de un inicio de sesión con código TOTP.',
-		calloutEncrypted: 'Cifrado con tu clave',
-		calloutLocal: 'En tus dispositivos',
 		scroll: 'Desliza para explorar',
+	},
+	showcase: {
+		label: 'Capturas de KryptoPass',
+		track: 'Carrusel de capturas',
+		role: 'carrusel',
+		slideRole: 'diapositiva',
+		prev: 'Captura anterior',
+		next: 'Captura siguiente',
+		goTo: 'Ir a la captura',
+		slides: [
+			{
+				image: 'vault',
+				title: 'Bóveda',
+				text: 'Tus accesos, notas, códigos TOTP y tarjetas en una sola ventana. Cada entrada se cifra con tu clave antes de guardarse.',
+				alt: 'Ventana de KryptoPass con la lista de entradas y el detalle de un inicio de sesión con código TOTP.',
+			},
+			{
+				image: 'search',
+				title: 'Búsqueda',
+				text: 'Encuentra cualquier entrada al instante, sin salir de la bóveda. El índice vive en memoria protegida mientras está abierta.',
+				alt: 'Búsqueda de entradas en KryptoPass filtrando por texto en la lista de la bóveda.',
+			},
+			{
+				image: 'keys',
+				title: 'Claves OpenPGP',
+				text: 'Gestiona tus identidades, subclaves y contactos desde la app, con tu llavero de GnuPG siempre bajo control.',
+				alt: 'Ventana de claves de KryptoPass con la identidad, las subclaves y los ajustes de la clave de la bóveda.',
+			},
+			{
+				image: 'import',
+				title: 'Importar',
+				text: 'Trae tus datos desde Proton Pass con un asistente que muestra qué se va a importar y con qué clave se cifrará.',
+				alt: 'Diálogo de importación de KryptoPass desde Proton Pass con el resumen de elementos a importar.',
+			},
+		],
 	},
 	ticker: [
 		'OpenPGP',

@@ -33,11 +33,42 @@ const en: typeof es = {
 		download: 'Download',
 		how: 'How it protects your data',
 		meta: 'For KDE Plasma (Linux) · 1.0 · GPL-3.0',
-		shotAlt:
-			'KryptoPass window with the entry list and the details of a login with a TOTP code.',
-		calloutEncrypted: 'Encrypted with your key',
-		calloutLocal: 'On your devices',
 		scroll: 'Scroll to explore',
+	},
+	showcase: {
+		label: 'KryptoPass screenshots',
+		track: 'Screenshot carousel',
+		role: 'carousel',
+		slideRole: 'slide',
+		prev: 'Previous screenshot',
+		next: 'Next screenshot',
+		goTo: 'Go to screenshot',
+		slides: [
+			{
+				image: 'vault',
+				title: 'Vault',
+				text: 'Your logins, notes, TOTP codes and cards in a single window. Every entry is encrypted with your key before it is saved.',
+				alt: 'KryptoPass window with the entry list and the details of a login with a TOTP code.',
+			},
+			{
+				image: 'search',
+				title: 'Search',
+				text: 'Find any entry instantly without leaving the vault. The index lives in protected memory while it is open.',
+				alt: 'Searching entries in KryptoPass by filtering the vault list.',
+			},
+			{
+				image: 'keys',
+				title: 'OpenPGP keys',
+				text: 'Manage your identities, subkeys and contacts from the app, with your GnuPG keyring always under your control.',
+				alt: 'KryptoPass keys window with the identity, subkeys and vault key settings.',
+			},
+			{
+				image: 'import',
+				title: 'Import',
+				text: 'Bring your data over from Proton Pass with a wizard that shows what will be imported and which key will encrypt it.',
+				alt: 'KryptoPass import dialog from Proton Pass with a summary of the items to import.',
+			},
+		],
 	},
 	ticker: [
 		'OpenPGP',
