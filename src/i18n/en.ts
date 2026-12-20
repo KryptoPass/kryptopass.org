@@ -37,7 +37,7 @@ const en: typeof es = {
 			'KryptoPass window with the entry list and the details of a login with a TOTP code.',
 		calloutEncrypted: 'Encrypted with your key',
 		calloutLocal: 'On your devices',
-		scroll: 'Scroll',
+		scroll: 'Scroll to explore',
 	},
 	ticker: [
 		'OpenPGP',
@@ -83,25 +83,21 @@ const en: typeof es = {
 			},
 		],
 	},
-	shots: {
+	compare: {
 		index: '02',
-		eyebrow: 'Inside the app',
-		titleLines: ['A look', 'inside.'],
-		items: [
-			{
-				image: 'keys',
-				tag: 'A — Keys',
-				title: 'Your OpenPGP keys, in one place',
-				text: 'Manage your identity, its subkeys, expiry and key security from the app itself.',
-				alt: 'KryptoPass keys screen with an OpenPGP identity, its subkeys and the security tab.',
-			},
-			{
-				image: 'import',
-				tag: 'B — Import',
-				title: 'Bring it over from Proton Pass',
-				text: 'Import logins, notes, cards, Wi-Fi networks and folders. Everything is encrypted with your key before it is saved.',
-				alt: 'KryptoPass import dialog summarising the items to import from Proton Pass.',
-			},
+		eyebrow: 'Comparison',
+		titleLines: ['Different by design.', 'On purpose.'],
+		lead: 'No account and no mandatory cloud. This is how the experience changes next to a cloud password manager.',
+		label: 'Comparison between KryptoPass and a cloud password manager',
+		columns: ['KryptoPass', 'Cloud password manager'],
+		rows: [
+			{ label: 'Where your vault lives', kp: 'On your own devices', other: 'On their servers' },
+			{ label: 'Encryption', kp: 'With your own OpenPGP key', other: 'With a service-managed key' },
+			{ label: 'OpenPGP keys', kp: 'Managed in the app', other: 'Usually not' },
+			{ label: 'Account and price', kp: 'No account · GPL-3.0', other: 'Account and subscription' },
+			{ label: 'KDE Plasma', kp: 'Native, with widget and KRunner', other: 'Web or Electron app' },
+			{ label: 'Sync', kp: 'Directly between your devices', other: 'Through their cloud' },
+			{ label: 'Approve from your phone', kp: 'Yes, with KryptoPass Android', other: 'Usually not' },
 		],
 	},
 	security: {

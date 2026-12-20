@@ -35,7 +35,7 @@ const es = {
 			'Ventana de KryptoPass con la lista de entradas y el detalle de un inicio de sesión con código TOTP.',
 		calloutEncrypted: 'Cifrado con tu clave',
 		calloutLocal: 'En tus dispositivos',
-		scroll: 'Desplaza',
+		scroll: 'Desliza para explorar',
 	},
 	ticker: [
 		'OpenPGP',
@@ -81,25 +81,21 @@ const es = {
 			},
 		],
 	},
-	shots: {
+	compare: {
 		index: '02',
-		eyebrow: 'Por dentro',
-		titleLines: ['Así se ve', 'por dentro.'],
-		items: [
-			{
-				image: 'keys',
-				tag: 'A — Claves',
-				title: 'Tus claves OpenPGP, en su sitio',
-				text: 'Gestiona tu identidad, sus subclaves, la caducidad y la seguridad de la clave desde la propia app.',
-				alt: 'Pantalla de claves de KryptoPass con una identidad OpenPGP, sus subclaves y la pestaña de seguridad.',
-			},
-			{
-				image: 'import',
-				tag: 'B — Importar',
-				title: 'Traelo de Proton Pass',
-				text: 'Importa inicios de sesión, notas, tarjetas, redes Wi-Fi y carpetas. Todo se cifra con tu clave antes de guardarlo.',
-				alt: 'Diálogo de importación de KryptoPass con el resumen de elementos que se importarán desde Proton Pass.',
-			},
+		eyebrow: 'Comparación',
+		titleLines: ['Hecho distinto,', 'a propósito.'],
+		lead: 'Sin cuentas ni nube obligatoria. Así cambia la experiencia frente a un gestor de contraseñas en la nube.',
+		label: 'Comparación entre KryptoPass y un gestor en la nube',
+		columns: ['KryptoPass', 'Gestor en la nube'],
+		rows: [
+			{ label: 'Dónde vive tu bóveda', kp: 'En tu equipo', other: 'En sus servidores' },
+			{ label: 'Cifrado', kp: 'Con tu propia clave OpenPGP', other: 'Con una clave del servicio' },
+			{ label: 'Claves OpenPGP', kp: 'Gestión incluida en la app', other: 'Normalmente no' },
+			{ label: 'Cuenta y precio', kp: 'Sin cuenta · GPL-3.0', other: 'Cuenta y suscripción' },
+			{ label: 'KDE Plasma', kp: 'Nativa, con widget y KRunner', other: 'Web o app Electron' },
+			{ label: 'Sincronización', kp: 'Directa entre tus dispositivos', other: 'A través de su nube' },
+			{ label: 'Aprobar desde el móvil', kp: 'Sí, con KryptoPass Android', other: 'Normalmente no' },
 		],
 	},
 	security: {
