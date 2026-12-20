@@ -18,14 +18,6 @@ const es = {
 		menu: 'Menú',
 		closeMenu: 'Cerrar menú',
 	},
-	banner: {
-		label: 'Aviso de lanzamiento',
-		badge: 'Nuevo',
-		lead: 'KryptoPass 1.0 ya está disponible',
-		note: 'Software libre para KDE Plasma',
-		link: 'Descargar',
-		close: 'Cerrar aviso',
-	},
 	hero: {
 		tags: ['Software libre', 'Sin cuentas', 'Cifrado OpenPGP'],
 		titleLines: ['Tus contraseñas', 'y tus claves OpenPGP,', 'en tu equipo.'],

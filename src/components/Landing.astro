@@ -136,24 +136,6 @@ const wavePacket = polyline(
 
 <a class="skip-link" href="#main">{t.nav.skip}</a>
 
-<div class="banner" role="region" aria-label={t.banner.label} data-banner>
-	<div class="wrap banner__inner">
-		<p class="banner__text">
-			<span class="banner__badge">{t.banner.badge}</span>
-			<span class="banner__lead">{t.banner.lead}</span>
-			<span class="banner__sep" aria-hidden="true">·</span>
-			<span class="banner__note">{t.banner.note}</span>
-			<a class="banner__link" href="#download">
-				<Icon name="download" size={14} />
-				{t.banner.link}
-			</a>
-		</p>
-		<button type="button" class="banner__close" data-banner-close aria-label={t.banner.close} title={t.banner.close}>
-			<Icon name="close" size={15} />
-		</button>
-	</div>
-</div>
-
 <header class="nav" data-header>
 	<div class="wrap nav__inner">
 		<a class="brand" href={homeHref} aria-label="KryptoPass">
@@ -1070,15 +1052,7 @@ const wavePacket = polyline(
 		document.addEventListener('click', (event) => {
 			if (menu.open && !menu.contains(event.target as Node)) menu.removeAttribute('open');
 		});
-		const bannerClose = document.querySelector<HTMLButtonElement>('[data-banner-close]');
-	bannerClose?.addEventListener('click', () => {
-		try {
-			localStorage.setItem('kp-banner-1.0', 'closed');
-		} catch (error) {}
-		document.documentElement.classList.add('banner-dismissed');
-	});
-
-	const desktop = window.matchMedia('(min-width: 56rem)');
+		const desktop = window.matchMedia('(min-width: 56rem)');
 		desktop.addEventListener('change', (event) => {
 			if (event.matches) menu.removeAttribute('open');
 		});
@@ -1304,116 +1278,6 @@ const wavePacket = polyline(
 		to {
 			transform: translate3d(-8vw, -14vh, 0) scale(1.12);
 		}
-	}
-
-	/* ---------- Banner ---------- */
-
-	.banner {
-		position: relative;
-		z-index: 40;
-		background: #1b6ca8;
-		border-bottom: 1px solid #0f3b5d;
-		color: #ffffff;
-		font-family: var(--font);
-		font-size: 0.92rem;
-		line-height: 1.45;
-	}
-
-	.banner__inner {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
-		align-items: center;
-		gap: 0.75rem;
-		min-height: 3.05rem;
-		padding-block: 0.55rem;
-	}
-
-	.banner__text {
-		grid-column: 2;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		gap: 0.35rem 0.65rem;
-		text-align: center;
-	}
-
-	.banner__badge {
-		flex: none;
-		color: #eaf5ff;
-		font-family: var(--mono);
-		font-size: 0.66rem;
-		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-	}
-
-	.banner__lead {
-		color: #ffffff;
-		font-weight: 700;
-	}
-
-	.banner__sep {
-		color: #bfd9ec;
-	}
-
-	.banner__note {
-		color: #dcebf7;
-	}
-
-	.banner__link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
-		color: #ffffff;
-		font-weight: 700;
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.22em;
-		white-space: nowrap;
-		transition: text-decoration-thickness 0.15s ease;
-	}
-
-	.banner__link:hover {
-		text-decoration-thickness: 2px;
-	}
-
-	.banner__link :global(svg) {
-		transition: transform 0.25s ease;
-	}
-
-	.banner__link:hover :global(svg) {
-		transform: translateY(2px);
-	}
-
-	.banner__close {
-		grid-column: 3;
-		justify-self: end;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 2.1rem;
-		height: 2.1rem;
-		padding: 0;
-		border: 1px solid #ffffff;
-		border-radius: var(--r-sm);
-		background: #1b6ca8;
-		color: #ffffff;
-		cursor: pointer;
-		transition:
-			background-color 0.2s ease,
-			color 0.2s ease;
-	}
-
-	.banner__close:hover {
-		background: #ffffff;
-		color: #145483;
-	}
-
-	.banner__link:focus-visible,
-	.banner__close:focus-visible {
-		outline: 2px solid #ffffff;
-		outline-offset: 2px;
 	}
 
 	.status-dot {
@@ -3082,26 +2946,6 @@ const wavePacket = polyline(
 	}
 
 	@media (max-width: 52rem) {
-		.banner__inner {
-			grid-template-columns: minmax(0, 1fr) auto;
-			align-items: start;
-			padding-block: 0.65rem;
-		}
-
-		.banner__text {
-			grid-column: 1;
-			justify-content: flex-start;
-			text-align: left;
-		}
-
-		.banner__close {
-			grid-column: 2;
-			margin-top: -0.15rem;
-		}
-
-		.banner__sep {
-			display: none;
-		}
 	}
 
 	@media (max-width: 44rem) {

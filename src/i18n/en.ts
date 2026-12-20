@@ -20,14 +20,6 @@ const en: typeof es = {
 		menu: 'Menu',
 		closeMenu: 'Close menu',
 	},
-	banner: {
-		label: 'Release announcement',
-		badge: 'New',
-		lead: 'KryptoPass 1.0 is out now',
-		note: 'Free software for KDE Plasma',
-		link: 'Download',
-		close: 'Dismiss announcement',
-	},
 	hero: {
 		tags: ['Free software', 'No account', 'OpenPGP encryption'],
 		titleLines: ['Your passwords', 'and OpenPGP keys,', 'on your own computer.'],
