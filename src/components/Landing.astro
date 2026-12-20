@@ -145,7 +145,7 @@ const wavePacket = polyline(
 			<span class="banner__sep" aria-hidden="true">·</span>
 			<span class="banner__note">{t.banner.note}</span>
 		</p>
-		<a class="banner__link" href="#status">{t.banner.link}<span aria-hidden="true">↓</span></a>
+		<a class="banner__link" href="#download">{t.banner.link}<span aria-hidden="true">↓</span></a>
 	</div>
 </div>
 
@@ -342,7 +342,7 @@ const wavePacket = polyline(
 						<div class="preview__bar">
 							<span class="preview__lights"><i></i><i></i><i></i></span>
 							<span class="preview__title">{p.title}</span>
-							<span class="preview__ver">0.1.0</span>
+							<span class="preview__ver">1.0</span>
 						</div>
 						<div class="preview__body">
 							<div class="spec is-active" data-spec="0">
@@ -528,7 +528,6 @@ const wavePacket = polyline(
 				</article>
 			</div>
 
-			<p class="footnote" data-reveal><span class="footnote__mark" aria-hidden="true">*</span>{t.security.note}</p>
 		</div>
 	</section>
 
@@ -575,7 +574,6 @@ const wavePacket = polyline(
 							))
 						}
 					</dl>
-					<p class="status__note"><span aria-hidden="true">*</span> {t.security.note}</p>
 				</aside>
 			</div>
 		</div>
@@ -2708,23 +2706,6 @@ const wavePacket = polyline(
 		line-height: 1.62;
 	}
 
-	.footnote {
-		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
-		margin-top: 2.5rem;
-		color: var(--muted);
-		font-family: var(--mono);
-		font-size: 0.72rem;
-		letter-spacing: 0.02em;
-		line-height: 1.6;
-	}
-
-	.footnote__mark {
-		color: var(--brand);
-		font-weight: 700;
-	}
-
 	/* ---------- Download / status blueprint ---------- */
 
 	.section--blueprint {
@@ -2858,27 +2839,11 @@ const wavePacket = polyline(
 		color: var(--ok-deep);
 	}
 
-	.ledger__row[data-state='warn'] dd {
-		color: var(--warn-deep);
-	}
-
 	.ledger__sig {
 		flex: none;
 		width: 6px;
 		height: 6px;
 		background: currentColor;
-	}
-
-	.status__note {
-		margin-top: 1.15rem;
-		color: var(--muted-deep);
-		font-family: var(--mono);
-		font-size: 0.68rem;
-		line-height: 1.65;
-	}
-
-	.status__note span {
-		color: var(--warn-deep);
 	}
 
 	/* ---------- Community ---------- */

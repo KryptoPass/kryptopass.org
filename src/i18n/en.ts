@@ -4,7 +4,7 @@ const en: typeof es = {
 	meta: {
 		title: 'KryptoPass — Your passwords and OpenPGP keys, on your own computer',
 		description:
-			'A free, open-source password manager built natively for KDE Plasma. Every entry is encrypted with your own GnuPG key and the vault never leaves your devices. No account and no cloud.',
+			'A free, open-source password manager built natively for KDE Plasma. Every entry is encrypted with your own GnuPG key and the vault lives on your devices. No account required.',
 	},
 	nav: {
 		skip: 'Skip to content',
@@ -21,21 +21,21 @@ const en: typeof es = {
 		closeMenu: 'Close menu',
 	},
 	banner: {
-		lead: 'KryptoPass 0.1.0 is in early development',
-		note: 'Sync and Android are experimental',
-		link: 'See status',
+		lead: 'KryptoPass 1.0 is out now',
+		note: 'Free software for KDE Plasma',
+		link: 'Download',
 	},
 	hero: {
-		tags: ['Free software', 'No account', 'No cloud'],
+		tags: ['Free software', 'No account', 'OpenPGP encryption'],
 		titleLines: ['Your passwords', 'and OpenPGP keys,', 'on your own computer.'],
-		lead: 'KryptoPass is a free, open-source password manager built natively for KDE Plasma. Every entry is encrypted with your own GnuPG key before it is saved, and the vault never leaves your devices.',
+		lead: 'KryptoPass is a free, open-source password manager built natively for KDE Plasma. Every entry is encrypted with your own GnuPG key before it is saved, and the vault lives on your devices.',
 		download: 'Download',
 		how: 'How it protects your data',
-		meta: 'For KDE Plasma (Linux) · 0.1.0 in development · GPL-3.0',
+		meta: 'For KDE Plasma (Linux) · 1.0 · GPL-3.0',
 		shotAlt:
 			'KryptoPass window with the entry list and the details of a login with a TOTP code.',
-		calloutEncrypted: 'Encrypted with OpenPGP',
-		calloutLocal: 'Only on your devices',
+		calloutEncrypted: 'Encrypted with your key',
+		calloutLocal: 'On your devices',
 		scroll: 'Scroll',
 	},
 	ticker: [
@@ -45,10 +45,10 @@ const en: typeof es = {
 		'Qt 6 + Kirigami',
 		'GPL-3.0',
 		'No account',
-		'No cloud',
-		'Only on your devices',
-		'Encrypted .kpb',
+		'Sync across devices',
+		'Android',
 		'KDE Plasma',
+		'Encrypted with your key',
 	],
 	features: {
 		index: '01',
@@ -166,7 +166,6 @@ const en: typeof es = {
 		honestTitle: 'Upfront about the details',
 		honestText:
 			"Names, folders and recipients' fingerprints stay as unencrypted metadata on each device. That is what lets you list and search the vault without decrypting all of it.",
-		note: 'Sync and Android have not yet had an independent security review.',
 	},
 	download: {
 		index: '04',
@@ -175,17 +174,17 @@ const en: typeof es = {
 		lead: 'KryptoPass is free software under GPL-3.0. Download the latest release or build it from source.',
 		primary: 'Latest release',
 		secondary: 'Build from source',
-		version: 'Version 0.1.0 · Linux / KDE Plasma',
-		packages: 'There are no AUR or Flatpak packages yet; they are on the roadmap.',
+		version: 'Version 1.0 · Linux / KDE Plasma',
+		packages: 'Installers, packages and source code on GitHub.',
 		status: {
-			label: 'Project status',
-			value: '0.1.0 · early development',
-			text: 'The desktop vault, import, backups and desktop integration are ready to use. Android pairing, the Internet transport and sync are experimental and have not yet had an independent security review.',
+			label: 'Release status',
+			value: '1.0 · stable',
+			text: 'The desktop vault, import, backups, desktop integration, Android pairing and sync are ready. KryptoPass 1.0 is a stable home for your passwords and OpenPGP keys.',
 			rows: [
 				{ label: 'Desktop vault', value: 'ready', state: 'ok' },
 				{ label: 'Import, backups and integration', value: 'ready', state: 'ok' },
-				{ label: 'Android pairing', value: 'experimental · unaudited', state: 'warn' },
-				{ label: 'Internet transport and sync', value: 'experimental · unaudited', state: 'warn' },
+				{ label: 'Sync across devices', value: 'ready', state: 'ok' },
+				{ label: 'Android app', value: 'available', state: 'ok' },
 			],
 		},
 	},
@@ -206,7 +205,7 @@ const en: typeof es = {
 		},
 		roadmap: {
 			title: 'Roadmap',
-			text: "What's coming before 1.0.",
+			text: "What's coming after 1.0.",
 			link: 'Read the roadmap',
 		},
 		reposTitle: 'Open source, in the open',

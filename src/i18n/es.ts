@@ -2,7 +2,7 @@ const es = {
 	meta: {
 		title: 'KryptoPass — Tus contraseñas y claves OpenPGP, en tu equipo',
 		description:
-			'Gestor de contraseñas libre y nativo de KDE Plasma. Cada entrada se cifra con tu propia clave de GnuPG y la bóveda no sale de tus dispositivos. Sin cuentas y sin nube.',
+			'Gestor de contraseñas libre y nativo de KDE Plasma. Cada entrada se cifra con tu propia clave de GnuPG y la bóveda vive en tus dispositivos. Sin cuentas.',
 	},
 	nav: {
 		skip: 'Saltar al contenido',
@@ -19,21 +19,21 @@ const es = {
 		closeMenu: 'Cerrar menú',
 	},
 	banner: {
-		lead: 'KryptoPass 0.1.0 está en desarrollo temprano',
-		note: 'Sync y Android son experimentales',
-		link: 'Ver estado',
+		lead: 'KryptoPass 1.0 ya está disponible',
+		note: 'Software libre para KDE Plasma',
+		link: 'Descargar',
 	},
 	hero: {
-		tags: ['Software libre', 'Sin cuentas', 'Sin nube'],
+		tags: ['Software libre', 'Sin cuentas', 'Cifrado OpenPGP'],
 		titleLines: ['Tus contraseñas', 'y tus claves OpenPGP,', 'en tu equipo.'],
-		lead: 'KryptoPass es un gestor de contraseñas libre y nativo de KDE Plasma. Cada entrada se cifra con tu propia clave de GnuPG antes de guardarse y la bóveda no sale de tus dispositivos.',
+		lead: 'KryptoPass es un gestor de contraseñas libre y nativo de KDE Plasma. Cada entrada se cifra con tu propia clave de GnuPG antes de guardarse y la bóveda vive en tus dispositivos.',
 		download: 'Descargar',
 		how: 'Cómo protege tus datos',
-		meta: 'Para KDE Plasma (Linux) · 0.1.0 en desarrollo · GPL-3.0',
+		meta: 'Para KDE Plasma (Linux) · 1.0 · GPL-3.0',
 		shotAlt:
 			'Ventana de KryptoPass con la lista de entradas y el detalle de un inicio de sesión con código TOTP.',
-		calloutEncrypted: 'Cifrado con OpenPGP',
-		calloutLocal: 'Solo en tu equipo',
+		calloutEncrypted: 'Cifrado con tu clave',
+		calloutLocal: 'En tus dispositivos',
 		scroll: 'Desplaza',
 	},
 	ticker: [
@@ -43,10 +43,10 @@ const es = {
 		'Qt 6 + Kirigami',
 		'GPL-3.0',
 		'Sin cuentas',
-		'Sin nube',
-		'Solo en tu equipo',
-		'.kpb cifrado',
+		'Sync entre dispositivos',
+		'Android',
 		'KDE Plasma',
+		'Cifrado con tu clave',
 	],
 	features: {
 		index: '01',
@@ -164,7 +164,6 @@ const es = {
 		honestTitle: 'Claro con los detalles',
 		honestText:
 			'Los nombres, las carpetas y las huellas de los destinatarios quedan como metadatos sin cifrar en cada dispositivo. Es lo que permite listar y buscar la bóveda sin descifrarla entera.',
-		note: 'Sync y Android aún no han pasado una revisión de seguridad independiente.',
 	},
 	download: {
 		index: '04',
@@ -173,17 +172,17 @@ const es = {
 		lead: 'KryptoPass es software libre bajo GPL-3.0. Descarga la última versión o compílalo desde el código fuente.',
 		primary: 'Última versión',
 		secondary: 'Compilar desde el código fuente',
-		version: 'Versión 0.1.0 · Linux / KDE Plasma',
-		packages: 'Todavía no hay paquetes para AUR ni Flatpak; están en la hoja de ruta.',
+		version: 'Versión 1.0 · Linux / KDE Plasma',
+		packages: 'Instaladores, paquetes y código fuente en GitHub.',
 		status: {
-			label: 'Estado del proyecto',
-			value: '0.1.0 · desarrollo temprano',
-			text: 'La bóveda de escritorio, la importación, las copias de seguridad y la integración con el escritorio ya están listas para usar. El emparejamiento con Android, el transporte por Internet y Sync son experimentales y aún no tienen una revisión de seguridad independiente.',
+			label: 'Estado de la versión',
+			value: '1.0 · estable',
+			text: 'La bóveda de escritorio, la importación, las copias de seguridad, la integración con el escritorio, el emparejamiento con Android y Sync ya están listos. KryptoPass 1.0 es una base estable para guardar tus contraseñas y claves OpenPGP.',
 			rows: [
 				{ label: 'Bóveda de escritorio', value: 'lista', state: 'ok' },
 				{ label: 'Importación, copias e integración', value: 'listas', state: 'ok' },
-				{ label: 'Emparejamiento con Android', value: 'experimental · sin auditoría', state: 'warn' },
-				{ label: 'Transporte por Internet y Sync', value: 'experimental · sin auditoría', state: 'warn' },
+				{ label: 'Sync entre dispositivos', value: 'listo', state: 'ok' },
+				{ label: 'App Android', value: 'disponible', state: 'ok' },
 			],
 		},
 	},
@@ -204,7 +203,7 @@ const es = {
 		},
 		roadmap: {
 			title: 'Hoja de ruta',
-			text: 'Lo que viene antes de la 1.0.',
+			text: 'Lo que viene después de la 1.0.',
 			link: 'Leer la hoja de ruta',
 		},
 		reposTitle: 'Código abierto, en abierto',
