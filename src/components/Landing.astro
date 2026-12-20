@@ -695,7 +695,7 @@ const wavePacket = polyline(
 	const gridCanvas = document.querySelector<HTMLCanvasElement>('[data-grid-canvas]');
 	const gravityEls = [...document.querySelectorAll<HTMLElement>('[data-gravity]')];
 	const gridBands = [...document.querySelectorAll<HTMLElement>('[data-grid-band]')];
-	const GRID_STEP = 76;
+	const GRID_STEP_BASE = 76;
 	const GRID_PULL = 0.78;
 	const GRID_PULL_MAX = 0.88;
 	const GRID_MASS_MAX = 3;
@@ -720,9 +720,15 @@ const wavePacket = polyline(
 		gridCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 	}
 
+	function gridStep(): number {
+		const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+		return (GRID_STEP_BASE * rootSize) / 16;
+	}
+
 	function drawGrid() {
 		if (!gridReady || !gridCtx) return;
 		const ctx = gridCtx;
+		const step = gridStep();
 		ctx.clearRect(0, 0, gridW, gridH);
 		ctx.strokeStyle = gridColor;
 		ctx.lineWidth = 1;
@@ -753,11 +759,11 @@ const wavePacket = polyline(
 
 		if (!masses.length) {
 			ctx.beginPath();
-			for (let x = 0; x <= gridW; x += GRID_STEP) {
+			for (let x = 0; x <= gridW; x += step) {
 				ctx.moveTo(x + 0.5, 0);
 				ctx.lineTo(x + 0.5, gridH);
 			}
-			for (let y = 0; y <= gridH; y += GRID_STEP) {
+			for (let y = 0; y <= gridH; y += step) {
 				ctx.moveTo(0, y + 0.5);
 				ctx.lineTo(gridW, y + 0.5);
 			}
@@ -785,7 +791,7 @@ const wavePacket = polyline(
 
 		const sample = 9;
 		const pad = 36;
-		for (let x = 0; x <= gridW; x += GRID_STEP) {
+		for (let x = 0; x <= gridW; x += step) {
 			ctx.beginPath();
 			for (let y = -pad; y <= gridH + pad; y += sample) {
 				const [px, py] = displace(x + 0.5, y);
@@ -794,7 +800,7 @@ const wavePacket = polyline(
 			}
 			ctx.stroke();
 		}
-		for (let y = 0; y <= gridH; y += GRID_STEP) {
+		for (let y = 0; y <= gridH; y += step) {
 			ctx.beginPath();
 			for (let x = -pad; x <= gridW + pad; x += sample) {
 				const [px, py] = displace(x, y + 0.5);
@@ -809,9 +815,10 @@ const wavePacket = polyline(
 	   the global canvas grid and shift their vertical phase so horizontal lines
 	   meet seamlessly at every section seam. */
 	function alignGridBands() {
+		const step = gridStep();
 		for (const band of gridBands) {
 			const rect = band.getBoundingClientRect();
-			const mod = ((rect.top % GRID_STEP) + GRID_STEP) % GRID_STEP;
+			const mod = ((rect.top % step) + step) % step;
 			band.style.setProperty('--grid-shift-y', `${(-mod).toFixed(2)}px`);
 		}
 	}
@@ -1217,7 +1224,7 @@ const wavePacket = polyline(
 		background-image:
 			linear-gradient(var(--grid) 1px, transparent 1px),
 			linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-		background-size: 76px 76px;
+		background-size: 4.75rem 4.75rem;
 		-webkit-mask-image: radial-gradient(ellipse 95% 70% at 50% 22%, #000 32%, transparent 100%);
 		mask-image: radial-gradient(ellipse 95% 70% at 50% 22%, #000 32%, transparent 100%);
 	}
