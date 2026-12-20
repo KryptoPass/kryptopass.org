@@ -456,7 +456,7 @@ const wavePacket = polyline(
 		</div>
 	</section>
 
-	<section class="section section--shots" aria-labelledby="shots-title">
+	<section class="section section--shots" aria-labelledby="shots-title" data-grid-band>
 		<div class="wrap">
 			<div class="shots__head">
 				<div>
@@ -532,7 +532,7 @@ const wavePacket = polyline(
 		</div>
 	</section>
 
-	<section id="download" class="section section--blueprint" aria-labelledby="download-title">
+	<section id="download" class="section section--blueprint" aria-labelledby="download-title" data-grid-band>
 		<div class="wrap">
 			<div class="download">
 				<div class="download__main">
@@ -630,7 +630,7 @@ const wavePacket = polyline(
 	</section>
 </main>
 
-<footer class="footer">
+<footer class="footer" data-grid-band>
 	<div class="wrap footer__top">
 		<div class="footer__brand">
 			<a class="brand brand--footer" href={homeHref} aria-label="KryptoPass">
@@ -705,6 +705,7 @@ const wavePacket = polyline(
 	   is unchanged; only the geometry near marked elements is displaced. */
 	const gridCanvas = document.querySelector<HTMLCanvasElement>('[data-grid-canvas]');
 	const gravityEls = [...document.querySelectorAll<HTMLElement>('[data-gravity]')];
+	const gridBands = [...document.querySelectorAll<HTMLElement>('[data-grid-band]')];
 	const GRID_STEP = 76;
 	const GRID_PULL = 0.78;
 	let gridReady = false;
@@ -801,6 +802,17 @@ const wavePacket = polyline(
 		}
 	}
 
+	/* Opaque grid bands (shots, download, footer) reuse the exact 76px step of
+	   the global canvas grid and shift their vertical phase so horizontal lines
+	   meet seamlessly at every section seam. */
+	function alignGridBands() {
+		for (const band of gridBands) {
+			const rect = band.getBoundingClientRect();
+			const mod = ((rect.top % GRID_STEP) + GRID_STEP) % GRID_STEP;
+			band.style.setProperty('--grid-shift-y', `${(-mod).toFixed(2)}px`);
+		}
+	}
+
 	if (gridCanvas) {
 		gridCtx = gridCanvas.getContext('2d');
 		gridReady = !!gridCtx;
@@ -882,6 +894,7 @@ const wavePacket = polyline(
 		}
 
 		drawGrid();
+		alignGridBands();
 	}
 
 	function requestTick() {
@@ -2465,8 +2478,12 @@ const wavePacket = polyline(
 			linear-gradient(90deg, var(--grid-deep) 1px, transparent 1px);
 		background-size:
 			auto,
-			68px 68px,
-			68px 68px;
+			76px 76px,
+			76px 76px;
+		background-position:
+			0 0,
+			0 var(--grid-shift-y, 0px),
+			0 0;
 		border-block: 1px solid var(--line);
 	}
 
@@ -2677,8 +2694,12 @@ const wavePacket = polyline(
 			linear-gradient(90deg, var(--grid-deep) 1px, transparent 1px);
 		background-size:
 			auto,
-			68px 68px,
-			68px 68px;
+			76px 76px,
+			76px 76px;
+		background-position:
+			0 0,
+			0 var(--grid-shift-y, 0px),
+			0 0;
 		border-top: 1px solid var(--line);
 	}
 
@@ -2987,8 +3008,12 @@ const wavePacket = polyline(
 			linear-gradient(90deg, rgba(239, 247, 255, 0.09) 1px, transparent 1px);
 		background-size:
 			auto,
-			68px 68px,
-			68px 68px;
+			76px 76px,
+			76px 76px;
+		background-position:
+			0 0,
+			0 var(--grid-shift-y, 0px),
+			0 0;
 		color: #eff7ff;
 	}
 
