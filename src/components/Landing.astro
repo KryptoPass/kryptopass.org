@@ -1757,14 +1757,29 @@ const wavePacket = polyline(
 		padding: 0 1.4rem;
 		border: 1px solid transparent;
 		border-radius: var(--r-sm);
+		--btn-edge: rgba(11, 18, 24, 0.36);
+		box-shadow: 0 3px 0 var(--btn-edge);
 		font-size: 0.97rem;
 		font-weight: 600;
 		line-height: 1;
 		text-decoration: none;
+		touch-action: manipulation;
 		transition:
 			background-color 0.2s ease,
 			border-color 0.2s ease,
-			color 0.2s ease;
+			color 0.2s ease,
+			transform 0.12s ease,
+			box-shadow 0.12s ease;
+	}
+
+	.btn:hover {
+		transform: translateY(-1px);
+		box-shadow: 0 4px 0 var(--btn-edge);
+	}
+
+	.btn:active {
+		transform: translateY(2px);
+		box-shadow: 0 1px 0 var(--btn-edge);
 	}
 
 	.btn :global(svg) {
@@ -1792,6 +1807,7 @@ const wavePacket = polyline(
 		background: #eff7ff;
 		border-color: #eff7ff;
 		color: #145483;
+		--btn-edge: rgba(0, 0, 0, 0.42);
 	}
 
 	.btn--light:hover {
@@ -1810,9 +1826,11 @@ const wavePacket = polyline(
 		font-size: 0.95rem;
 		font-weight: 600;
 		text-decoration: none;
+		touch-action: manipulation;
 		transition:
 			color 0.2s ease,
-			border-color 0.2s ease;
+			border-color 0.2s ease,
+			transform 0.12s ease;
 	}
 
 	.link-arrow span {
@@ -1826,6 +1844,16 @@ const wavePacket = polyline(
 
 	.link-arrow:hover span {
 		transform: translate(2px, -1px);
+	}
+
+	.link-arrow:active {
+		transform: translateY(2px);
+		color: var(--brand);
+		border-color: var(--brand);
+	}
+
+	.link-arrow:active span {
+		transform: translateY(2px);
 	}
 
 	.link-arrow--deep {
