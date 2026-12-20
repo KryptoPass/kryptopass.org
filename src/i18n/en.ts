@@ -32,7 +32,7 @@ const en: typeof es = {
 		lead: 'KryptoPass is a free, open-source password manager built natively for KDE Plasma. Every entry is encrypted with your own GnuPG key before it is saved, and the vault lives on your devices.',
 		download: 'Download',
 		how: 'How it protects your data',
-		meta: 'For KDE Plasma (Linux) · 1.0 · GPL-3.0',
+		meta: 'Linux (KDE Plasma) and Android · 1.0 · GPL-3.0',
 		scroll: 'Scroll to explore',
 	},
 	showcase: {

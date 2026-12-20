@@ -30,7 +30,7 @@ const es = {
 		lead: 'KryptoPass es un gestor de contraseñas libre y nativo de KDE Plasma. Cada entrada se cifra con tu propia clave de GnuPG antes de guardarse y la bóveda vive en tus dispositivos.',
 		download: 'Descargar',
 		how: 'Cómo protege tus datos',
-		meta: 'Para KDE Plasma (Linux) · 1.0 · GPL-3.0',
+		meta: 'Linux (KDE Plasma) y Android · 1.0 · GPL-3.0',
 		scroll: 'Desliza para explorar',
 	},
 	showcase: {
