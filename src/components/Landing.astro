@@ -2182,6 +2182,8 @@ const wavePacket = polyline(
 		position: relative;
 		display: grid;
 		width: 100%;
+		outline: none;
+		-webkit-tap-highlight-color: transparent;
 	}
 
 	.carousel__slide {
@@ -3311,6 +3313,20 @@ const wavePacket = polyline(
 	}
 
 	@media (max-width: 50rem) {
+		.hero {
+			min-height: auto;
+			padding-top: clamp(2.25rem, 6vw, 3rem);
+			padding-bottom: 1rem;
+		}
+
+		.hero__scroll {
+			margin-top: 1.8rem;
+		}
+
+		.showcase {
+			padding-top: 0.9rem;
+		}
+
 		.compare__head {
 			flex-direction: column;
 			align-items: flex-start;
