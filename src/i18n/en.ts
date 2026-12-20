@@ -21,9 +21,11 @@ const en: typeof es = {
 		closeMenu: 'Close menu',
 	},
 	banner: {
+		badge: 'New',
 		lead: 'KryptoPass 1.0 is out now',
 		note: 'Free software for KDE Plasma',
 		link: 'Download',
+		close: 'Dismiss announcement',
 	},
 	hero: {
 		tags: ['Free software', 'No account', 'OpenPGP encryption'],
