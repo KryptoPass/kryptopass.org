@@ -136,26 +136,15 @@ const wavePacket = polyline(
 
 <a class="skip-link" href="#main">{t.nav.skip}</a>
 
-<div class="banner" data-banner>
+<div class="banner">
 	<div class="wrap banner__inner">
 		<p class="banner__text">
-			<span class="banner__badge">
-				<span class="status-dot" aria-hidden="true"></span>
-				{t.banner.badge}
-			</span>
+			<span class="status-dot" aria-hidden="true"></span>
 			<span class="banner__lead">{t.banner.lead}</span>
 			<span class="banner__sep" aria-hidden="true">·</span>
 			<span class="banner__note">{t.banner.note}</span>
 		</p>
-		<div class="banner__actions">
-			<a class="banner__link" href="#download">
-				<Icon name="download" size={15} />
-				{t.banner.link}
-			</a>
-			<button type="button" class="banner__close" data-banner-close aria-label={t.banner.close} title={t.banner.close}>
-				<Icon name="close" size={15} />
-			</button>
-		</div>
+		<a class="banner__link" href="#download">{t.banner.link}<span aria-hidden="true">↓</span></a>
 	</div>
 </div>
 
@@ -1075,15 +1064,7 @@ const wavePacket = polyline(
 		document.addEventListener('click', (event) => {
 			if (menu.open && !menu.contains(event.target as Node)) menu.removeAttribute('open');
 		});
-		const bannerClose = document.querySelector<HTMLButtonElement>('[data-banner-close]');
-	bannerClose?.addEventListener('click', () => {
-		try {
-			localStorage.setItem('kp-banner-1.0', 'closed');
-		} catch (error) {}
-		document.documentElement.classList.add('banner-dismissed');
-	});
-
-	const desktop = window.matchMedia('(min-width: 56rem)');
+		const desktop = window.matchMedia('(min-width: 56rem)');
 		desktop.addEventListener('change', (event) => {
 			if (event.matches) menu.removeAttribute('open');
 		});
@@ -1316,11 +1297,7 @@ const wavePacket = polyline(
 	.banner {
 		position: relative;
 		z-index: 40;
-		overflow: hidden;
-		background:
-			radial-gradient(ellipse 42% 180% at 16% 50%, rgba(29, 153, 243, 0.18), transparent 70%),
-			linear-gradient(90deg, #122231 0%, #16293a 48%, #1a344a 100%);
-		border-bottom: 1px solid rgba(134, 197, 238, 0.2);
+		background: #16293a;
 		color: #eff0f1;
 		font-family: var(--mono);
 		font-size: 0.72rem;
@@ -1328,113 +1305,47 @@ const wavePacket = polyline(
 		line-height: 1.45;
 	}
 
-	.banner::after {
-		content: '';
-		position: absolute;
-		inset: auto 0 0;
-		height: 1px;
-		background: linear-gradient(90deg, transparent, rgba(134, 197, 238, 0.45), transparent);
-		pointer-events: none;
-	}
-
 	.banner__inner {
-		position: relative;
-		z-index: 1;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.55rem 1.5rem;
-		min-height: 2.9rem;
-		padding-block: 0.5rem;
+		gap: 0.5rem 1.5rem;
+		min-height: 2.4rem;
+		padding-block: 0.45rem;
 	}
 
 	.banner__text {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.4rem 0.65rem;
-	}
-
-	.banner__badge {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.42rem;
-		flex: none;
-		padding: 0.16rem 0.48rem;
-		border: 1px solid rgba(134, 197, 238, 0.35);
-		border-radius: var(--r-sm);
-		background: rgba(29, 153, 243, 0.13);
-		color: #86c5ee;
-		font-size: 0.64rem;
-		font-weight: 600;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
-
-	.banner__lead {
-		color: #ffffff;
-		font-weight: 600;
+		gap: 0.65rem;
 	}
 
 	.banner__sep {
 		color: #86c5ee;
 	}
 
-	.banner__actions {
-		display: flex;
-		align-items: center;
-		gap: 0.4rem;
-		flex: none;
-	}
-
 	.banner__link {
 		display: inline-flex;
 		align-items: center;
-		justify-content: center;
-		gap: 0.42rem;
-		min-height: 2rem;
-		padding: 0 0.7rem;
-		border: 1px solid rgba(134, 197, 238, 0.4);
-		border-radius: var(--r-sm);
-		background: rgba(29, 153, 243, 0.14);
-		color: #eff7ff;
-		font-weight: 600;
+		gap: 0.35rem;
+		flex: none;
+		color: #86c5ee;
+		font-weight: 500;
 		text-decoration: none;
 		white-space: nowrap;
-		transition:
-			background-color 0.2s ease,
-			border-color 0.2s ease,
-			color 0.2s ease;
 	}
 
 	.banner__link:hover {
-		background: var(--brand);
-		border-color: var(--brand);
-		color: #ffffff;
+		color: #eff7ff;
+		text-decoration: underline;
 	}
 
-	.banner__close {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 2rem;
-		height: 2rem;
-		padding: 0;
-		border: 1px solid transparent;
-		border-radius: var(--r-sm);
-		background: transparent;
-		color: #b7c4cf;
-		cursor: pointer;
-		transition:
-			background-color 0.2s ease,
-			border-color 0.2s ease,
-			color 0.2s ease;
+	.banner__link span {
+		transition: transform 0.25s ease;
 	}
 
-	.banner__close:hover {
-		background: rgba(239, 240, 241, 0.08);
-		border-color: rgba(134, 197, 238, 0.28);
-		color: #ffffff;
+	.banner__link:hover span {
+		transform: translateY(2px);
 	}
 
 	.status-dot {
@@ -3105,20 +3016,29 @@ const wavePacket = polyline(
 	@media (max-width: 52rem) {
 		.banner__inner {
 			flex-direction: column;
-			align-items: stretch;
-			padding-block: 0.6rem;
+			align-items: flex-start;
+			padding-block: 0.55rem;
+		}
+
+		.banner__text {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			column-gap: 0.6rem;
+			row-gap: 0;
+			align-items: start;
+		}
+
+		.banner__text .status-dot {
+			margin-top: 0.45em;
 		}
 
 		.banner__sep {
 			display: none;
 		}
 
-		.banner__actions {
-			justify-content: space-between;
-		}
-
-		.banner__link {
-			flex: 1;
+		.banner__lead,
+		.banner__note {
+			grid-column: 2;
 		}
 	}
 
