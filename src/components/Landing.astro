@@ -665,6 +665,15 @@ const wavePacket = polyline(
 				} catch (error) {}
 			});
 		});
+		var bannerClose = document.querySelector('[data-banner-close]');
+		if (bannerClose) {
+			bannerClose.addEventListener('click', function () {
+				root.classList.add('banner-dismissed');
+				try {
+					localStorage.setItem('kp-banner-1.0', 'closed');
+				} catch (error) {}
+			});
+		}
 	})();
 </script>
 
@@ -1065,14 +1074,6 @@ const wavePacket = polyline(
 		document.addEventListener('click', (event) => {
 			if (menu.open && !menu.contains(event.target as Node)) menu.removeAttribute('open');
 		});
-		const bannerClose = document.querySelector<HTMLButtonElement>('[data-banner-close]');
-	bannerClose?.addEventListener('click', () => {
-		try {
-			localStorage.setItem('kp-banner-1.0', 'closed');
-		} catch (error) {}
-		document.documentElement.classList.add('banner-dismissed');
-	});
-
 	const desktop = window.matchMedia('(min-width: 56rem)');
 		desktop.addEventListener('change', (event) => {
 			if (event.matches) menu.removeAttribute('open');
