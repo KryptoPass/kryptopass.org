@@ -81,44 +81,6 @@ const en: typeof es = {
 				text: 'Qt 6 and Kirigami, follows your theme, configurable shortcuts, browser integration and import from Proton Pass.',
 			},
 		],
-		preview: {
-			title: 'kryptopass — vault',
-			vault: {
-				folder: 'Work',
-				kind: 'Login',
-				entries: ['github.com', 'gitlab.com', 'kde.org'],
-				status: '3 items · encrypted',
-			},
-			key: {
-				cmd: 'gpg --encrypt --recipient 0x7D9F',
-				lines: ['-----BEGIN PGP MESSAGE-----', 'hQEMA7d9…encrypted with your key…', '-----END PGP MESSAGE-----'],
-				status: 'Encrypted with your public key',
-			},
-			backup: {
-				file: 'kryptopass-2026-12-20.kpb',
-				status: 'Encrypted backup · 1 file',
-				restore: 'Restore',
-				cmd: 'gpg --decrypt',
-			},
-			search: {
-				placeholder: 'Search the vault…',
-				query: 'git',
-				results: ['github.com', 'gitlab.com'],
-				status: 'Index kept in protected memory',
-			},
-			lock: {
-				state: 'Vault locked',
-				time: '04:59',
-				note: 'Clipboard clears itself in 10 s',
-			},
-			desktop: {
-				themeLabel: 'Theme',
-				themeValue: 'Breeze dark',
-				shortcutLabel: 'Show window',
-				shortcut: 'Meta + Shift + K',
-				import: 'Import from Proton Pass',
-			},
-		},
 	},
 	shots: {
 		index: '02',

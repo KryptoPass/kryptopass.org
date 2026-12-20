@@ -79,44 +79,6 @@ const es = {
 				text: 'Qt 6 y Kirigami, sigue tu tema, atajos configurables, integración con el navegador e importación desde Proton Pass.',
 			},
 		],
-		preview: {
-			title: 'kryptopass — bóveda',
-			vault: {
-				folder: 'Trabajo',
-				kind: 'Inicio de sesión',
-				entries: ['github.com', 'gitlab.com', 'kde.org'],
-				status: '3 elementos · cifrados',
-			},
-			key: {
-				cmd: 'gpg --encrypt --recipient 0x7D9F',
-				lines: ['-----BEGIN PGP MESSAGE-----', 'hQEMA7d9…cifrado con tu clave…', '-----END PGP MESSAGE-----'],
-				status: 'Cifrado con tu clave pública',
-			},
-			backup: {
-				file: 'kryptopass-2026-12-20.kpb',
-				status: 'Copia cifrada · 1 archivo',
-				restore: 'Restaurar',
-				cmd: 'gpg --decrypt',
-			},
-			search: {
-				placeholder: 'Buscar en la bóveda…',
-				query: 'git',
-				results: ['github.com', 'gitlab.com'],
-				status: 'Índice en memoria protegida',
-			},
-			lock: {
-				state: 'Bóveda bloqueada',
-				time: '04:59',
-				note: 'El portapapeles se vacía a los 10 s',
-			},
-			desktop: {
-				themeLabel: 'Tema',
-				themeValue: 'Breeze oscuro',
-				shortcutLabel: 'Mostrar ventana',
-				shortcut: 'Meta + Shift + K',
-				import: 'Importar desde Proton Pass',
-			},
-		},
 	},
 	shots: {
 		index: '02',

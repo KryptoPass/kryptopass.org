@@ -161,6 +161,10 @@ Referencias abiertas con el navegador y qué se llevó de cada una:
   marquee de especificaciones, barra de progreso, scrollspy en el nav y
   animaciones desactivadas con `prefers-reduced-motion`. Sin JS todo queda
   visible.
+- Panel de producto con UI real de la app: clips y capturas renderizadas desde
+  los componentes QML reales (`LoginDetail`, `LockScreen`, `EntryListPane`,
+  `SearchField`, `BackupWindow`…) en offscreen con `qmltestrunner` +
+  `grabToImage` y montadas con ffmpeg; ver `docs/capturas-ui.md`.
 - Footer invertido en azul de marca con retícula, wordmark `KRYPTOPASS` a
   sangre y nota legal encima.
 
