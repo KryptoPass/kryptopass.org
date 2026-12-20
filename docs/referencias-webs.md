@@ -147,8 +147,8 @@ Referencias abiertas con el navegador y qué se llevó de cada una:
   rectángulo marcado como si fuera una masa pesada sobre una lámina de
   espacio-tiempo. `data-gravity` admite un número de masa (1 por defecto): la
   atracción escala linealmente y el radio de influencia con su raíz cuadrada.
-  Ahora mismo: captura del hero `1.35`, panel de vista previa `0.9`, botón
-  principal `0.6` y enlace secundario `0.45`.
+  Ahora mismo: captura del hero `1.15`, panel de vista previa `0.9`, botón
+  principal `0.5` y enlace secundario `0.38`.
   con caída cuadrática y radio proporcional al tamaño del elemento; el resto de
   la malla queda igual. Sin relleno ni cajas. Además: orbes de luz que derivan
   despacio, grano sutil, curvas de puntitos en el hero (onda de dos armónicos
