@@ -1,0 +1,248 @@
+---
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+	lang: Lang;
+}
+
+/* First steps after installing, as the plan of a vault: the KryptoPass shield at 2.4×
+ * with its construction lines. Each step owns a part of the drawing, with the same
+ * number, and pointing at a step picks out its part. */
+const t = useTranslations(Astro.props.lang).download.start;
+
+const shield = 'M280 48 361.6 81.6v62.4c0 52.8-38.4 88.8-81.6 108-43.2-19.2-81.6-55.2-81.6-108V81.6Z';
+const keyhole = 'M280 98.4a31.2 31.2 0 0 0-16.8 57.6v38.4h33.6V156a31.2 31.2 0 0 0-16.8-57.6Z';
+
+/** The channel to the phone: a sine wave, one point every 2 units. */
+const wave = Array.from({ length: 34 }, (_, i) => {
+	const x = 382 + i * 2;
+	return `${i ? 'L' : 'M'}${x} ${(148 + 9 * Math.sin((i / 33) * Math.PI * 4)).toFixed(1)}`;
+}).join('');
+const entries = [104, 137, 170];
+const marks = [
+	[236, 190],
+	[404, 50],
+	[80, 78],
+	[479, 70],
+];
+---
+
+<aside class="plan" data-reveal aria-labelledby="plan-title">
+	<h3 id="plan-title" class="plan__title">{t.title}</h3>
+	<svg class="plan__drawing" viewBox="0 0 560 296" fill="none" aria-hidden="true">
+		<g class="guides">
+			<path d="M280 22v254M168 129.6h224M280 48 182 7.6M280 48l98-40.4"></path>
+			<circle cx="280" cy="144" r="81.6"></circle>
+			<circle cx="280" cy="129.6" r="31.2"></circle>
+		</g>
+		<g class="size">
+			<path d="M198.4 264v16M361.6 264v16M198.4 272H256M304 272h57.6"></path>
+			<text x="280" y="277">1.0</text>
+		</g>
+		<g class="part" data-part="2">
+			<path class="draw draw--dashed" d={shield} transform="translate(17 -13)"></path>
+			<path class="leader" d="m392 58-12 10"></path>
+		</g>
+		<g class="part" data-part="1">
+			<path class="body" d={shield}></path>
+			<path class="draw" pathLength="1" d={shield}></path>
+			<path class="hole" d={keyhole}></path>
+			<path class="leader" d="m245 182 16-12"></path>
+		</g>
+		<g class="part" data-part="3">
+			{
+				entries.map((y, i) => (
+					<>
+						<rect class="entry" x="30" y={y} width="100" height="23" rx="3" />
+						<circle class="dot" cx="43" cy={y + 11.5} r="3.5" />
+						<path class="entry__text" d={`M55 ${y + 11.5}h${[56, 38, 48][i]}`} />
+						<path class="draw" pathLength="1" d={`M136 ${y + 11.5}C160 ${y + 11.5} 164 148.5 190 148.5`} />
+					</>
+				))
+			}
+			<path class="tip" d="m184 142.5 7 6-7 6"></path>
+		</g>
+		<g class="part" data-part="4">
+			<path class="draw" pathLength="1" d={wave}></path>
+			<rect class="phone" x="452" y="96" width="54" height="104" rx="7"></rect>
+			<path class="leaf" d="M473 103h12"></path>
+			<path class="hole" d={shield} transform="translate(479 148) scale(.15) translate(-280 -150)"></path>
+		</g>
+		{
+			marks.map(([x, y], i) => (
+				<g class="mark" data-part={i + 1}>
+					<circle cx={x} cy={y} r="13" />
+					<text x={x} y={y + 5}>{i + 1}</text>
+				</g>
+			))
+		}
+	</svg>
+	<ol class="plan__steps">
+		{
+			t.steps.map((step, i) => (
+				<li data-step={i + 1}>
+					<span class="plan__num" aria-hidden="true">{i + 1}</span>
+					<strong>{step.title}</strong>
+					<p>{step.text}</p>
+				</li>
+			))
+		}
+	</ol>
+</aside>
+
+<style>
+	.plan__title {
+		color: var(--on-deep);
+		font-size: 1.15rem;
+		font-weight: 700;
+	}
+
+	.plan__drawing {
+		display: block;
+		width: 100%;
+		height: auto;
+		margin: 0.75rem 0 1.5rem;
+	}
+
+	.plan__drawing path,
+	.plan__drawing circle,
+	.plan__drawing rect {
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.guides {
+		stroke: var(--accent-bright);
+		stroke-width: 1;
+		stroke-dasharray: 2 6;
+		opacity: 0.4;
+	}
+
+	.size path {
+		stroke: var(--muted-deep);
+	}
+
+	.plan__drawing text {
+		fill: var(--on-deep);
+		font-family: var(--mono);
+		font-size: 15px;
+		font-weight: 600;
+		text-anchor: middle;
+	}
+
+	.part {
+		stroke: var(--accent-bright);
+		stroke-width: 2;
+	}
+
+	.part,
+	.mark {
+		transition: opacity 0.25s ease;
+	}
+
+	.body {
+		fill: var(--accent);
+		fill-opacity: 0.2;
+		stroke: none;
+	}
+
+	.hole {
+		fill: var(--on-deep);
+		stroke: none;
+	}
+
+	.draw--dashed {
+		stroke-dasharray: 7 6;
+		opacity: 0.75;
+	}
+
+	.leader,
+	.entry__text,
+	.leaf {
+		opacity: 0.7;
+	}
+
+	.entry,
+	.phone {
+		fill: var(--deep);
+	}
+
+	.dot {
+		fill: #f67400; /* readable, as in the other scenes */
+		stroke: none;
+	}
+
+	.mark circle {
+		fill: var(--on-deep);
+	}
+
+	.mark text {
+		fill: var(--deep);
+	}
+
+	/* The lines are drawn when the section comes into view. */
+	.draw[pathLength] {
+		stroke-dasharray: 1;
+		transition: stroke-dashoffset 1.6s cubic-bezier(0.6, 0, 0.2, 1) 0.3s;
+	}
+
+	:global(html.js) .plan:not(.is-visible) .draw[pathLength] {
+		stroke-dashoffset: 1;
+	}
+
+	.plan__steps {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.4rem 2rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.plan__steps li {
+		position: relative;
+		padding-left: 2.4rem;
+	}
+
+	.plan__num {
+		position: absolute;
+		left: 0;
+		top: 0;
+		display: grid;
+		place-items: center;
+		width: 1.6rem;
+		height: 1.6rem;
+		border-radius: 50%;
+		background: var(--on-deep);
+		color: var(--deep);
+		font-family: var(--mono);
+		font-size: 0.85rem;
+		font-weight: 600;
+	}
+
+	.plan__steps strong {
+		color: var(--on-deep);
+		font-size: 1rem;
+		line-height: 1.6rem;
+	}
+
+	.plan__steps p {
+		margin-top: 0.2rem;
+		color: var(--muted-deep);
+		font-size: 0.92rem;
+		line-height: 1.5;
+	}
+
+	.plan:has([data-step='1']:hover) [data-part]:not([data-part='1']),
+	.plan:has([data-step='2']:hover) [data-part]:not([data-part='2']),
+	.plan:has([data-step='3']:hover) [data-part]:not([data-part='3']),
+	.plan:has([data-step='4']:hover) [data-part]:not([data-part='4']) {
+		opacity: 0.2;
+	}
+
+	@media (max-width: 34rem) {
+		.plan__steps {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

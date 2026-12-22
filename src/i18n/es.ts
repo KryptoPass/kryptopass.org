@@ -287,15 +287,13 @@ const es = {
 		secondary: 'Compilar desde el código fuente',
 		version: 'Versión 1.0 · Linux y Android',
 		packages: 'Instaladores, paquetes y código fuente en GitHub.',
-		status: {
-			label: 'Estado de la versión',
-			value: '1.0 · estable',
-			text: 'La bóveda de escritorio, la importación, las copias de seguridad, la integración con el escritorio, el emparejamiento con Android y Sync ya están listos. KryptoPass 1.0 es una base estable para guardar tus contraseñas y claves OpenPGP.',
-			rows: [
-				{ label: 'Bóveda de escritorio', value: 'lista', state: 'ok' },
-				{ label: 'Importación, copias e integración', value: 'listas', state: 'ok' },
-				{ label: 'Sync entre dispositivos', value: 'listo', state: 'ok' },
-				{ label: 'App Android', value: 'disponible', state: 'ok' },
+		start: {
+			title: 'Tus primeros minutos',
+			steps: [
+				{ title: 'Crea tu bóveda', text: 'KryptoPass genera la clave que la cierra, o usas una tuya.' },
+				{ title: 'Copia tu clave', text: 'Guárdala aparte: si pierdes el equipo, es lo que te devuelve la bóveda.' },
+				{ title: 'Trae lo que ya tienes', text: 'Importa desde Proton Pass o guarda tu primera contraseña.' },
+				{ title: 'Suma tu móvil', text: 'Escanea un QR, compara siete emojis y listo.' },
 			],
 		},
 	},

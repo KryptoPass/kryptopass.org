@@ -3,6 +3,7 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import Icon from './Icon.astro';
 import PeerLink from './PeerLink.astro';
+import VaultBlueprint from './VaultBlueprint.astro';
 import VaultWell from './VaultWell.astro';
 import { otherLang, switchLocalePath, useTranslations, type Lang } from '../i18n';
 
@@ -42,7 +43,6 @@ const communityLinks = [
 	{ ...t.community.discord, href: discord },
 	{ ...t.community.roadmap, href: roadmap },
 ];
-
 
 /* ------------------------------------------------------------------
  * Hero curves — plotted from real formulas at build time.
@@ -658,26 +658,7 @@ const formulas = [
 					<p class="download__fine" data-reveal style="--d: 280ms">{t.download.packages}</p>
 				</div>
 
-				<aside id="status" class="status" data-reveal aria-labelledby="status-title">
-					<div class="status__head">
-						<h3 id="status-title">{t.download.status.label}</h3>
-						<span class="status__value">{t.download.status.value}</span>
-					</div>
-					<p class="status__text">{t.download.status.text}</p>
-					<dl class="ledger">
-						{
-							t.download.status.rows.map((row) => (
-								<div class="ledger__row" data-state={row.state}>
-									<dt>{row.label}</dt>
-									<dd>
-										<span class="ledger__sig" aria-hidden="true"></span>
-										{row.value}
-									</dd>
-								</div>
-							))
-						}
-					</dl>
-				</aside>
+				<VaultBlueprint lang={lang} />
 			</div>
 		</div>
 	</section>
@@ -3177,87 +3158,6 @@ const formulas = [
 		color: var(--on-deep);
 	}
 
-	.status {
-		padding-top: 1.2rem;
-		border-top: 1px solid rgba(239, 240, 241, 0.4);
-	}
-
-	.status__head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.4rem 1rem;
-	}
-
-	.status__head h3 {
-		color: var(--accent-bright);
-		font-family: var(--mono);
-		font-size: 0.72rem;
-		font-weight: 500;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
-
-	.status__value {
-		color: var(--muted-deep);
-		font-family: var(--mono);
-		font-size: 0.7rem;
-		letter-spacing: 0.04em;
-	}
-
-	.status__text {
-		margin-top: 1.15rem;
-		color: var(--muted-deep);
-		font-size: 0.96rem;
-		line-height: 1.62;
-	}
-
-	.ledger {
-		margin: 1.5rem 0 0;
-	}
-
-	.ledger__row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: baseline;
-		gap: 0.35rem 1.5rem;
-		padding: 0.78rem 0;
-		border-top: 1px solid var(--line-deep);
-	}
-
-	.ledger__row:last-child {
-		border-bottom: 1px solid var(--line-deep);
-	}
-
-	.ledger__row dt {
-		color: var(--on-deep);
-		font-size: 0.9rem;
-		line-height: 1.45;
-	}
-
-	.ledger__row dd {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin: 0;
-		font-family: var(--mono);
-		font-size: 0.7rem;
-		letter-spacing: 0.02em;
-		text-align: right;
-	}
-
-	.ledger__row[data-state='ok'] dd {
-		color: var(--ok-deep);
-	}
-
-	.ledger__sig {
-		flex: none;
-		width: 6px;
-		height: 6px;
-		background: currentColor;
-	}
-
 	/* ---------- Community ---------- */
 
 	.section--community {
@@ -3687,15 +3587,6 @@ const formulas = [
 		.compare__value--kp .compare__tag {
 			color: var(--accent-bright);
 		}
-
-		.status__head {
-			display: block;
-		}
-
-		.status__value {
-			display: block;
-			margin-top: 0.35rem;
-		}
 	}
 
 	@media (max-width: 52rem) {
@@ -3825,16 +3716,6 @@ const formulas = [
 		.pipeline__num::before,
 		.pipeline__step + .pipeline__step .pipeline__num::before {
 			display: none;
-		}
-
-		.ledger__row {
-			grid-template-columns: 1fr;
-			gap: 0.25rem;
-		}
-
-		.ledger__row dd {
-			justify-content: flex-start;
-			text-align: left;
 		}
 
 		.repos__list li {

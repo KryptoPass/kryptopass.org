@@ -289,15 +289,13 @@ const en: typeof es = {
 		secondary: 'Build from source',
 		version: 'Version 1.0 · Linux and Android',
 		packages: 'Installers, packages and source code on GitHub.',
-		status: {
-			label: 'Release status',
-			value: '1.0 · stable',
-			text: 'The desktop vault, import, backups, desktop integration, Android pairing and sync are ready. KryptoPass 1.0 is a stable home for your passwords and OpenPGP keys.',
-			rows: [
-				{ label: 'Desktop vault', value: 'ready', state: 'ok' },
-				{ label: 'Import, backups and integration', value: 'ready', state: 'ok' },
-				{ label: 'Sync across devices', value: 'ready', state: 'ok' },
-				{ label: 'Android app', value: 'available', state: 'ok' },
+		start: {
+			title: 'Your first few minutes',
+			steps: [
+				{ title: 'Create your vault', text: 'KryptoPass makes the key that locks it, or you use your own.' },
+				{ title: 'Back up your key', text: 'Keep it somewhere else: if you lose the computer, it is what gets your vault back.' },
+				{ title: 'Bring what you have', text: 'Import from Proton Pass or save your first password.' },
+				{ title: 'Add your phone', text: 'Scan a QR code, compare seven emojis and you are done.' },
 			],
 		},
 	},
