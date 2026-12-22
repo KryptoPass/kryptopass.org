@@ -43,25 +43,25 @@ const en: typeof es = {
 		goTo: 'Go to screenshot',
 		slides: [
 			{
-				image: '/media/showcase/01-vault.webp',
+				image: '/media/en/showcase/01-vault.webp',
 				title: 'Vault',
 				text: 'Your logins, notes, TOTP codes and cards in a single window. Every entry is encrypted with your key before it is saved.',
 				alt: 'KryptoPass window with the entry list and the details of a login with a TOTP code.',
 			},
 			{
-				image: '/media/showcase/02-keys.webp',
+				image: '/media/en/showcase/02-keys.webp',
 				title: 'OpenPGP keys',
 				text: 'Manage your identities, subkeys, contacts and keyservers from the app, with your GnuPG keyring always under your control.',
 				alt: 'KryptoPass keys window with the identity and the servers and signatures tab.',
 			},
 			{
-				image: '/media/showcase/03-import.webp',
+				image: '/media/en/showcase/03-import.webp',
 				title: 'Import',
 				text: 'Bring your data over from Proton Pass with a wizard that shows what will be imported and which key will encrypt it.',
 				alt: 'KryptoPass import dialog from Proton Pass with a summary of the items to import.',
 			},
 			{
-				image: '/media/showcase/04-vault-key.webp',
+				image: '/media/en/showcase/04-vault-key.webp',
 				title: 'Vault key',
 				text: 'When you create the vault you choose between a KryptoPass key of its own or one of your existing OpenPGP keys.',
 				alt: 'KryptoPass first-run wizard to choose the vault key.',

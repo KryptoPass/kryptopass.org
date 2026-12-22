@@ -1,11 +1,11 @@
 ---
 interface Props {
-	/** Name of the clip in /media/preview; the light one ends in `-light`. */
-	name: string;
+	/** Path without extension; the light one ends in `-light`. */
+	src: string;
 }
 
 /* Muted loop of the app that follows the page theme; Landing plays the one on display. */
-const { name } = Astro.props;
+const { src } = Astro.props;
 ---
 
 {
@@ -17,12 +17,12 @@ const { name } = Astro.props;
 			loop
 			playsinline
 			preload="none"
-			poster={`/media/preview/${name}-poster${suffix}.webp`}
+			poster={`${src}-poster${suffix}.webp`}
 			width="880"
 			height="540"
 		>
-			<source src={`/media/preview/${name}${suffix}.webm`} type="video/webm" />
-			<source src={`/media/preview/${name}${suffix}.mp4`} type="video/mp4" />
+			<source src={`${src}${suffix}.webm`} type="video/webm" />
+			<source src={`${src}${suffix}.mp4`} type="video/mp4" />
 		</video>
 	))
 }

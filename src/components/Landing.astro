@@ -22,6 +22,8 @@ const langHref = switchLocalePath(Astro.url.pathname, next);
 const github = 'https://github.com/KryptoPass';
 const app = `${github}/KryptoPass`;
 const releases = `${app}/releases`;
+// The captures show the app in the language of the page.
+const previews = lang === 'en' ? '/media/en/preview' : '/media/preview';
 const androidReleases = `${github}/kryptopass-android/releases`;
 const buildDocs = `${app}/blob/main/BUILD.md`;
 const roadmap = `${app}/blob/main/docs/hoja-de-ruta.md`;
@@ -386,22 +388,22 @@ const formulas = [
 					<div class="preview" data-preview data-reveal style="--d: 180ms" aria-hidden="true" data-gravity="0.9">
 						<div class="preview__slides">
 							<figure class="preview__slide is-active" data-preview-slide="0">
-								<Clip name="vault" />
+								<Clip src={`${previews}/vault`} />
 							</figure>
 							<figure class="preview__slide" data-preview-slide="1">
-								<Shot class="preview__media" src="/media/preview/keys.webp" alt="" width={880} height={540} />
+								<Shot class="preview__media" src={`${previews}/keys.webp`} alt="" width={880} height={540} />
 							</figure>
 							<figure class="preview__slide" data-preview-slide="2">
-								<Shot class="preview__media" src="/media/preview/backup.webp" alt="" width={880} height={540} />
+								<Shot class="preview__media" src={`${previews}/backup.webp`} alt="" width={880} height={540} />
 							</figure>
 							<figure class="preview__slide" data-preview-slide="3">
-								<Clip name="search" />
+								<Clip src={`${previews}/search`} />
 							</figure>
 							<figure class="preview__slide" data-preview-slide="4">
-								<Clip name="lock" />
+								<Clip src={`${previews}/lock`} />
 							</figure>
 							<figure class="preview__slide" data-preview-slide="5">
-								<Shot class="preview__media" src="/media/preview/plasma.webp" alt="" width={880} height={540} />
+								<Shot class="preview__media" src={`${previews}/plasma.webp`} alt="" width={880} height={540} />
 							</figure>
 						</div>
 					</div>

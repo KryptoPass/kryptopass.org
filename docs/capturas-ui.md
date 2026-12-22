@@ -57,3 +57,6 @@ la app completa, arrancada con `bwrap` en una sesión aislada: carpeta personal
 ficticia (`/home/alex`), llavero y D-Bus propios, un KWin virtual y los datos de
 demostración. Nunca se capturan desde el perfil real, porque las rutas y los
 nombres acaban publicados.
+
+La página inglesa usa su propio juego en `public/media/en/`, con la app y los
+datos de demostración en inglés y los mismos nombres de archivo.
