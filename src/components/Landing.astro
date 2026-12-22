@@ -1,5 +1,9 @@
 ---
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import Icon from './Icon.astro';
+import PeerLink from './PeerLink.astro';
+import VaultWell from './VaultWell.astro';
 import { otherLang, switchLocalePath, useTranslations, type Lang } from '../i18n';
 
 interface Props {
@@ -24,10 +28,14 @@ const email = 'support@kryptopass.org';
 const navLinks = [
 	{ href: '#product', label: t.nav.product },
 	{ href: '#security', label: t.nav.security },
+	{ href: '#sync', label: t.nav.sync },
 	{ href: '#download', label: t.nav.download },
 	{ href: '/docs', label: t.nav.docs },
 	{ href: '#community', label: t.nav.community },
 ];
+
+// Comparison marks: same scale for both columns.
+const compareMarks: Record<string, string> = { ok: 'check', partial: 'dash', no: 'close' };
 
 const communityLinks = [
 	{ ...t.community.github, href: github },
@@ -75,9 +83,9 @@ const waveMid = polyline(
 	sampleX(60, 1400, (x) => 420 - 0.12 * (x - 720) + 38 * Math.sin(x / 95 + 0.8)),
 );
 
-// 4) Edwards25519: x² + y² = 1 + d·x²·y², con d = −121665/121666.
-//    Es la curva sobre la que se construye Ed25519 (identidades de
-//    KryptoPass y claves estáticas de Noise_XX_25519_AESGCM_SHA256).
+// 4) Curva de Edwards sobre ℝ: x² + y² = 1 + d·x²·y², con d = −121665/121666.
+//    Es de la familia de Ed25519, no la misma curva: Ed25519 lleva −x² y vive
+//    en un cuerpo finito.
 const EDWARDS_D = -121665 / 121666;
 const edwardsPoints: [number, number][] = [];
 {
@@ -116,6 +124,17 @@ const wavePacket = polyline(
 		5,
 	),
 );
+
+// Fórmula de cada curva, compuesta con KaTeX al compilar. x/y en unidades del viewBox.
+const formulas = [
+	{ x: 60, y: 128, tex: String.raw`\displaystyle y = \sum_{n=1}^{2} A_n \sin(k_n x + \varphi_n)` },
+	{ x: 352, y: 336, end: true, tex: String.raw`\begin{cases} x = \sin\left(3t + \tfrac{\pi}{2}\right) \\ y = \sin 2t \end{cases}` },
+	{ x: 1152, y: 252, tex: String.raw`x^2 + y^2 = 1 + d\,x^2 y^2` },
+	{ x: 1092, y: 84, tex: String.raw`\psi(x) = e^{-x^2/\sigma^2} \cos kx` },
+].map(({ tex, ...rest }) => ({
+	...rest,
+	html: katex.renderToString(tex, { displayMode: false, output: 'html' }),
+}));
 ---
 
 <div class="site-bg" aria-hidden="true">
@@ -226,13 +245,24 @@ const wavePacket = polyline(
 					<path class="wind wind--f" d={wavePacket}></path>
 				</g>
 			</svg>
+			<div class="wind-formulas wind-layer" data-wind-depth="1">
+				{
+					formulas.map((formula) => (
+						<div
+							class:list={['wind-label', formula.end && 'wind-label--end']}
+							style={`--x: ${formula.x}; --y: ${formula.y}`}
+							set:html={formula.html}
+						/>
+					))
+				}
+			</div>
 		</div>
 
 		<div class="wrap hero__inner">
 			<p class="hero__tags" data-reveal>
 				{t.hero.tags.map((tag, i) => (
 					<>
-						{i > 0 && <span class="hero__tags-sep" aria-hidden="true">+</span>}
+						{i > 0 && <span class="hero__tags-sep" aria-hidden="true">⊕</span>}
 						<span>{tag}</span>
 					</>
 				))}
@@ -244,6 +274,7 @@ const wavePacket = polyline(
 						<span
 							class:list={['hero__line', i === t.hero.titleLines.length - 1 && 'hero__line--accent']}
 							data-reveal
+							data-gravity={i === t.hero.titleLines.length - 1 ? 2.2 : undefined}
 							style={`--d: ${80 + i * 90}ms`}
 						>
 							{line}
@@ -479,27 +510,37 @@ const wavePacket = polyline(
 			<div class="compare" role="table" aria-label={t.compare.label} data-reveal>
 				<div class="compare__row compare__row--head" role="row">
 					<span role="columnheader"></span>
-					<span class="compare__kp" role="columnheader">{t.compare.columns[0]}</span>
+					<span class="compare__kp" role="columnheader">
+						<svg viewBox="28 20 72 90" width="18" height="22" aria-hidden="true">
+							<path d="M64 22 98 36v26c0 22-16 37-34 45-18-8-34-23-34-45V36Z" fill="#eff7ff"></path>
+							<path d="M64 43a13 13 0 0 0-7 24v16h14V67a13 13 0 0 0-7-24Z" fill="#1b6ca8"></path>
+						</svg>
+						{t.compare.columns[0]}
+					</span>
 					<span class="compare__other" role="columnheader">{t.compare.columns[1]}</span>
 				</div>
 				{
 					t.compare.rows.map((row) => (
 						<div class="compare__row" role="row">
-							<span class="compare__label" role="rowheader">{row.label}</span>
+							<span class="compare__label" role="rowheader">
+								<Icon name={row.icon} size={20} />
+								{row.label}
+							</span>
 							<span class="compare__value compare__value--kp" role="cell">
 								<span class="compare__tag">{t.compare.columns[0]}</span>
-								<span class="compare__mark" aria-hidden="true"><Icon name="check" size={13} /></span>
-								{row.kp}
+								<span class="compare__mark" data-state={row.kp.state} aria-hidden="true"><Icon name={compareMarks[row.kp.state]} size={13} /></span>
+								{row.kp.text}
 							</span>
 							<span class="compare__value compare__value--other" role="cell">
 								<span class="compare__tag">{t.compare.columns[1]}</span>
-								<span class="compare__mark" aria-hidden="true"><Icon name="close" size={12} /></span>
-								{row.other}
+								<span class="compare__mark" data-state={row.other.state} aria-hidden="true"><Icon name={compareMarks[row.other.state]} size={13} /></span>
+								{row.other.text}
 							</span>
 						</div>
 					))
 				}
 			</div>
+			<p class="compare__note">{t.compare.note}</p>
 		</div>
 	</section>
 
@@ -513,6 +554,8 @@ const wavePacket = polyline(
 				</h2>
 				<p class="lead" data-reveal style="--d: 120ms">{t.security.lead}</p>
 			</header>
+
+			<VaultWell lang={lang} />
 
 			<ol class="pipeline" data-pipeline>
 				{
@@ -528,8 +571,8 @@ const wavePacket = polyline(
 
 			<div class="notes">
 				<article class="notes__item" data-reveal>
-					<h3>{t.security.pairTitle}</h3>
-					<p>{t.security.pairText}</p>
+					<h3>{t.security.approveTitle}</h3>
+					<p>{t.security.approveText}</p>
 				</article>
 				<article class="notes__item" data-reveal style="--d: 90ms">
 					<h3>{t.security.honestTitle}</h3>
@@ -537,6 +580,45 @@ const wavePacket = polyline(
 				</article>
 			</div>
 
+		</div>
+	</section>
+
+	<section id="sync" class="section section--sync" aria-labelledby="sync-title">
+		<div class="wrap">
+			<header class="section-head">
+				<p class="folio" data-reveal><span>{t.sync.index}</span>{t.sync.eyebrow}</p>
+				<h2 id="sync-title" class="display" data-reveal style="--d: 60ms">
+					{t.sync.titleLines[0]}<br />
+					<span class="accent">{t.sync.titleLines[1]}</span>
+				</h2>
+				<p class="lead" data-reveal style="--d: 120ms">{t.sync.lead}</p>
+			</header>
+
+			<PeerLink lang={lang} />
+
+			<div class="notes">
+				<article class="notes__item" data-reveal>
+					<h3>{t.sync.pair.title}</h3>
+					<p>{t.sync.pair.text}</p>
+					<ul class="emojis">
+						{
+							t.sync.pair.emojis.map((item) => (
+								<li>
+									<span aria-hidden="true">{item.emoji}</span>
+									{item.name}
+								</li>
+							))
+						}
+					</ul>
+				</article>
+				<article class="notes__item" data-reveal style="--d: 90ms">
+					<h3>{t.sync.server.title}</h3>
+					<p>{t.sync.server.text}</p>
+					<ul class="tech">
+						{t.sync.server.tech.map((item) => <li>{item}</li>)}
+					</ul>
+				</article>
+			</div>
 		</div>
 	</section>
 
@@ -677,7 +759,7 @@ const wavePacket = polyline(
 	</div>
 
 	<div class="wrap footer__legal">
-		<p>{t.footer.license}</p>
+		<p>{t.footer.license} <span aria-hidden="true">∎</span></p>
 	</div>
 
 	<div class="footer__word" aria-hidden="true">KRYPTOPASS</div>
@@ -732,13 +814,14 @@ const wavePacket = polyline(
 
 	/* Global background grid: the same 76px mesh, drawn on a fixed canvas
 	   so any element marked with [data-gravity] bends it like a heavy mass
-	   on a rubber sheet (2D spacetime well). Style (color, spacing, mask)
-	   is unchanged; only the geometry near marked elements is displaced.
+	   on a rubber sheet (2D spacetime well). Lines get
+	   stronger where the sheet stretches, and the pointer is one more, lighter mass.
 	   data-gravity takes an optional mass number (1 by default): pull scales
 	   linearly with mass and the influence radius with its square root. */
 	const gridCanvas = document.querySelector<HTMLCanvasElement>('[data-grid-canvas]');
 	const gravityEls = [...document.querySelectorAll<HTMLElement>('[data-gravity]')];
 	const gridBands = [...document.querySelectorAll<HTMLElement>('[data-grid-band]')];
+	const gridVoids = [...document.querySelectorAll<HTMLElement>('[data-grid-void]')];
 	const GRID_STEP_BASE = 76;
 	const GRID_PULL = 0.78;
 	const GRID_PULL_MAX = 0.88;
@@ -748,10 +831,14 @@ const wavePacket = polyline(
 	let gridW = 0;
 	let gridH = 0;
 	let gridColor = 'rgba(27, 108, 168, 0.065)';
+	let gridHot = '#1b6ca8';
+	const POINTER_PULL = 0.7;
+	const pointerMass = { x: 0, y: 0, tx: 0, ty: 0, pull: 0, target: 0, raf: 0 };
 
 	function refreshGridColor() {
-		gridColor =
-			getComputedStyle(document.documentElement).getPropertyValue('--grid').trim() || gridColor;
+		const css = getComputedStyle(document.documentElement);
+		gridColor = css.getPropertyValue('--grid').trim() || gridColor;
+		gridHot = css.getPropertyValue('--brand').trim() || gridHot;
 	}
 
 	function resizeGridCanvas() {
@@ -771,7 +858,31 @@ const wavePacket = polyline(
 
 	function drawGrid() {
 		if (!gridReady || !gridCtx) return;
-		const ctx = gridCtx;
+		drawGridLines(gridCtx);
+		clearGridVoids(gridCtx);
+	}
+
+	/* [data-grid-void] areas draw their own grid: rub this one out there, with a
+	   feathered edge. Only the shadow of an off-canvas rect lands on the page,
+	   which gives the blur without ctx.filter (missing in Safari). */
+	function clearGridVoids(ctx: CanvasRenderingContext2D) {
+		const dpr = ctx.getTransform().a;
+		const feather = gridStep() * 0.6;
+		for (const el of gridVoids) {
+			const r = el.getBoundingClientRect();
+			if (r.width === 0 || r.bottom < -feather || r.top > gridH + feather) continue;
+			const away = gridW * 2;
+			ctx.save();
+			ctx.globalCompositeOperation = 'destination-out';
+			ctx.shadowColor = '#000';
+			ctx.shadowBlur = feather * dpr;
+			ctx.shadowOffsetX = away * dpr;
+			ctx.fillRect(r.left - away, r.top, r.width, r.height);
+			ctx.restore();
+		}
+	}
+
+	function drawGridLines(ctx: CanvasRenderingContext2D) {
 		const step = gridStep();
 		ctx.clearRect(0, 0, gridW, gridH);
 		ctx.strokeStyle = gridColor;
@@ -793,12 +904,17 @@ const wavePacket = polyline(
 			const rawMass = parseFloat(el.dataset.gravity || '1');
 			const mass = Number.isFinite(rawMass) ? Math.min(Math.max(rawMass, 0), GRID_MASS_MAX) : 1;
 			if (mass === 0) continue;
-			const baseRadius = Math.min(300, Math.max(140, Math.max(r.width, r.height) * 0.25));
+			const baseRadius = Math.min(360, Math.max(140, Math.max(r.width, r.height) * 0.4));
 			const radius = baseRadius * Math.sqrt(mass);
 			const pull = Math.min(GRID_PULL_MAX, GRID_PULL * mass);
 			if (r.bottom < -radius || r.top > gridH + radius || r.right < -radius || r.left > gridW + radius)
 				continue;
 			masses.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, radius, pull });
+		}
+
+		if (pointerMass.pull > 0.005) {
+			const { x, y, pull } = pointerMass;
+			masses.push({ left: x, top: y, right: x, bottom: y, radius: step * 3, pull });
 		}
 
 		if (!masses.length) {
@@ -835,24 +951,53 @@ const wavePacket = polyline(
 
 		const sample = 9;
 		const pad = 36;
-		for (let x = 0; x <= gridW; x += step) {
-			ctx.beginPath();
-			for (let y = -pad; y <= gridH + pad; y += sample) {
-				const [px, py] = displace(x + 0.5, y);
-				if (y === -pad) ctx.moveTo(px, py);
-				else ctx.lineTo(px, py);
+		const base = new Path2D();
+		const hot = [new Path2D(), new Path2D(), new Path2D()];
+		const trace = (length: number, at: (v: number) => [number, number]) => {
+			let lastX = 0;
+			let lastY = 0;
+			for (let v = -pad; v <= length + pad; v += sample) {
+				const [x, y] = at(v);
+				const [px, py] = displace(x, y);
+				if (v === -pad) base.moveTo(px, py);
+				else {
+					base.lineTo(px, py);
+					const level = Math.min(3, Math.floor(Math.hypot(px - x, py - y) / (step * 0.14)));
+					if (level > 0) {
+						hot[level - 1].moveTo(lastX, lastY);
+						hot[level - 1].lineTo(px, py);
+					}
+				}
+				lastX = px;
+				lastY = py;
 			}
-			ctx.stroke();
-		}
-		for (let y = 0; y <= gridH; y += step) {
-			ctx.beginPath();
-			for (let x = -pad; x <= gridW + pad; x += sample) {
-				const [px, py] = displace(x, y + 0.5);
-				if (x === -pad) ctx.moveTo(px, py);
-				else ctx.lineTo(px, py);
-			}
-			ctx.stroke();
-		}
+		};
+		for (let x = 0; x <= gridW; x += step) trace(gridH, (v) => [x + 0.5, v]);
+		for (let y = 0; y <= gridH; y += step) trace(gridW, (v) => [v, y + 0.5]);
+		ctx.stroke(base);
+		ctx.strokeStyle = gridHot;
+		[0.1, 0.2, 0.32].forEach((alpha, i) => {
+			ctx.globalAlpha = alpha;
+			ctx.stroke(hot[i]);
+		});
+		ctx.globalAlpha = 1;
+	}
+
+	/* The pointer mass trails the cursor and fades out when it leaves. */
+	function movePointerMass() {
+		const m = pointerMass;
+		m.x += (m.tx - m.x) * 0.16;
+		m.y += (m.ty - m.y) * 0.16;
+		m.pull += (m.target - m.pull) * 0.1;
+		const settled =
+			Math.hypot(m.tx - m.x, m.ty - m.y) < 0.4 && Math.abs(m.target - m.pull) < 0.004;
+		if (settled) m.pull = m.target;
+		drawGrid();
+		m.raf = settled ? 0 : requestAnimationFrame(movePointerMass);
+	}
+
+	function wakePointerMass() {
+		if (!pointerMass.raf) pointerMass.raf = requestAnimationFrame(movePointerMass);
 	}
 
 	/* Opaque grid bands (showcase, download, footer) reuse the exact 76px step of
@@ -877,6 +1022,26 @@ const wavePacket = polyline(
 			window.addEventListener('resize', () => {
 				resizeGridCanvas();
 				drawGrid();
+			});
+			window.addEventListener(
+				'pointermove',
+				(event) => {
+					if (reduceMotion.matches || event.pointerType === 'touch') return;
+					const m = pointerMass;
+					m.tx = event.clientX;
+					m.ty = event.clientY;
+					if (m.pull < 0.005) {
+						m.x = m.tx;
+						m.y = m.ty;
+					}
+					m.target = POINTER_PULL;
+					wakePointerMass();
+				},
+				{ passive: true },
+			);
+			document.documentElement.addEventListener('pointerleave', () => {
+				pointerMass.target = 0;
+				wakePointerMass();
 			});
 			new MutationObserver(() => {
 				refreshGridColor();
@@ -1448,8 +1613,8 @@ const wavePacket = polyline(
 			linear-gradient(var(--grid) 1px, transparent 1px),
 			linear-gradient(90deg, var(--grid) 1px, transparent 1px);
 		background-size: 4.75rem 4.75rem;
-		-webkit-mask-image: radial-gradient(ellipse 95% 70% at 50% 22%, #000 32%, transparent 100%);
-		mask-image: radial-gradient(ellipse 95% 70% at 50% 22%, #000 32%, transparent 100%);
+		-webkit-mask-image: radial-gradient(ellipse 100% 92% at 50% 34%, #000 40%, transparent 100%);
+		mask-image: radial-gradient(ellipse 100% 92% at 50% 34%, #000 40%, transparent 100%);
 	}
 
 	:global(html.js) .site-bg__grid {
@@ -1962,6 +2127,41 @@ const wavePacket = polyline(
 		stroke-dasharray: 2 25;
 	}
 
+	/* Same framing as the SVG's "slice": --s is its scale, so each formula
+	   stays next to its curve at any size. */
+	.hero__wind {
+		container-type: size;
+	}
+
+	.wind-formulas {
+		--s: max(100cqw / 1440, 100cqh / 760);
+		position: absolute;
+		inset: 0;
+	}
+
+	.wind-label {
+		position: absolute;
+		left: calc(50cqw + (var(--x) - 720) * var(--s));
+		top: calc(50cqh + (var(--y) - 380) * var(--s));
+		color: var(--muted);
+		font-size: 1.05rem;
+		line-height: 1.2;
+		white-space: nowrap;
+		opacity: 0.7;
+		transform: translateY(-50%);
+	}
+
+	.wind-label--end {
+		transform: translate(-100%, -50%);
+	}
+
+	/* Taller windows crop the sides, where the formulas live. */
+	@media (max-aspect-ratio: 3 / 2) {
+		.wind-label {
+			display: none;
+		}
+	}
+
 	@keyframes wind {
 		to {
 			stroke-dashoffset: -240;
@@ -1988,7 +2188,10 @@ const wavePacket = polyline(
 	}
 
 	.hero__tags-sep {
-		color: var(--line-strong);
+		color: var(--muted);
+		font-size: 1rem;
+		line-height: 1;
+		letter-spacing: 0;
 	}
 
 	.hero__title {
@@ -2401,9 +2604,10 @@ const wavePacket = polyline(
 	}
 
 	.ticker__group li::before {
-		content: '+';
+		content: '⊕' / '';
 		color: var(--brand);
-		font-size: 0.85rem;
+		font-size: 1rem;
+		line-height: 1;
 		letter-spacing: 0;
 	}
 
@@ -2640,55 +2844,76 @@ const wavePacket = polyline(
 		text-align: right;
 	}
 
+	/* Opaque panel: the section grid stops at its edge instead of crossing the text. */
 	.compare {
 		margin-top: clamp(2.5rem, 5vw, 4rem);
-		border-top: 1px solid var(--line-deep);
+		overflow: hidden;
+		border: 1px solid var(--line-deep);
+		border-radius: var(--r);
+		background: #122230;
+		box-shadow: 0 28px 60px -34px rgba(0, 0, 0, 0.7);
 	}
 
 	.compare__row {
 		display: grid;
-		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
-		align-items: start;
-		gap: 0.75rem 1.75rem;
-		padding: 1.05rem 0;
-		border-bottom: 1px solid var(--line-deep);
+		grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1fr);
+		transition: background-color 0.2s ease;
+	}
+
+	.compare__row + .compare__row {
+		border-top: 1px solid var(--line-deep);
+	}
+
+	.compare__row:not(.compare__row--head):hover {
+		background: rgba(134, 197, 238, 0.06);
+	}
+
+	.compare__row > span {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 1.05rem clamp(1rem, 2vw, 1.75rem);
+		line-height: 1.4;
 	}
 
 	.compare__row--head {
-		padding-block: 0.8rem;
-		color: var(--muted-deep);
-		font-family: var(--mono);
-		font-size: 0.7rem;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
-
-	.compare__row--head .compare__kp {
-		color: #ffffff;
+		font-size: 1.05rem;
 		font-weight: 600;
 	}
 
-	.compare__label {
-		padding-top: 0.12rem;
+	/* The KryptoPass column reads as one continuous highlighted strip. */
+	.compare__kp,
+	.compare__value--kp {
+		background: rgba(61, 142, 201, 0.2);
+		color: #ffffff;
+	}
+
+	.compare__row > .compare__kp {
+		box-shadow: inset 0 3px 0 var(--accent);
+		font-weight: 700;
+	}
+
+	.compare__other {
 		color: var(--muted-deep);
-		font-family: var(--mono);
-		font-size: 0.72rem;
-		letter-spacing: 0.08em;
-		line-height: 1.5;
-		text-transform: uppercase;
+	}
+
+	.compare__label {
+		color: var(--on-deep);
+		font-size: 1rem;
+	}
+
+	.compare__label :global(svg) {
+		flex: none;
+		color: var(--accent-bright);
 	}
 
 	.compare__value {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.6rem;
-		color: var(--muted-deep);
-		font-size: 0.96rem;
-		line-height: 1.5;
+		color: var(--on-deep);
+		font-size: 1rem;
 	}
 
 	.compare__value--kp {
-		color: var(--on-deep);
+		color: #ffffff;
 		font-weight: 600;
 	}
 
@@ -2697,23 +2922,30 @@ const wavePacket = polyline(
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 1.25rem;
-		height: 1.25rem;
-		margin-top: 0.08rem;
-		border: 1px solid currentColor;
+		width: 1.4rem;
+		height: 1.4rem;
 		border-radius: 50%;
-		line-height: 1;
 	}
 
-	.compare__value--kp .compare__mark {
+	.compare__mark[data-state='ok'] {
+		background: var(--accent-bright);
+		color: #122230;
+	}
+
+	.compare__mark[data-state='partial'] {
+		box-shadow: inset 0 0 0 1.5px var(--accent-bright);
 		color: var(--accent-bright);
-		border-color: rgba(134, 197, 238, 0.45);
-		background: rgba(134, 197, 238, 0.12);
 	}
 
-	.compare__value--other .compare__mark {
+	.compare__mark[data-state='no'] {
+		box-shadow: inset 0 0 0 1.5px rgba(183, 196, 207, 0.45);
 		color: var(--muted-deep);
-		border-color: rgba(183, 196, 207, 0.35);
+	}
+
+	.compare__note {
+		margin-top: 1rem;
+		color: var(--muted-deep);
+		font-size: 0.85rem;
 	}
 
 	.compare__tag {
@@ -2730,7 +2962,7 @@ const wavePacket = polyline(
 		position: relative;
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		margin: clamp(3rem, 6vw, 4.75rem) 0 0;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 		border-top: 1px solid var(--line);
@@ -2789,6 +3021,12 @@ const wavePacket = polyline(
 	.pipeline__step h3 {
 		font-size: clamp(1.2rem, 1.8vw, 1.5rem);
 		letter-spacing: -0.02em;
+		transition: color 0.3s ease;
+	}
+
+	/* Set by VaultWell while the secret goes through this step. */
+	.pipeline__step:global(.is-current) h3 {
+		color: var(--brand);
 	}
 
 	.pipeline__step p {
@@ -2820,6 +3058,56 @@ const wavePacket = polyline(
 		color: var(--muted);
 		font-size: 0.96rem;
 		line-height: 1.62;
+	}
+
+	/* ---------- Sync ---------- */
+
+	.section--sync {
+		padding-top: clamp(1rem, 3vw, 2.5rem);
+	}
+
+	.emojis {
+		display: grid;
+		gap: 0.5rem;
+		margin: 1.25rem 0 0;
+		list-style: none;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+		padding: 0.9rem 0.5rem;
+		border: 1px solid var(--line);
+		border-radius: var(--r);
+		background: var(--surface);
+	}
+
+	.emojis li {
+		display: grid;
+		justify-items: center;
+		gap: 0.35rem;
+		color: var(--muted);
+		font-size: 0.74rem;
+		line-height: 1.2;
+	}
+
+	.emojis span {
+		font-size: 1.7rem;
+		line-height: 1;
+	}
+
+	.tech {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 1.25rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tech li {
+		padding: 0.3rem 0.65rem;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--r-sm);
+		color: var(--muted);
+		font-family: var(--mono);
+		font-size: 0.8rem;
 	}
 
 	/* ---------- Download / status blueprint ---------- */
@@ -2990,7 +3278,7 @@ const wavePacket = polyline(
 	.big-link {
 		position: relative;
 		display: grid;
-		grid-template-columns: 3.4rem minmax(0, 1.05fr) minmax(0, 1fr) auto;
+		grid-template-columns: 3.4rem minmax(0, 1.05fr) minmax(0, 1fr) 11.5rem;
 		align-items: center;
 		gap: 0.75rem 1.5rem;
 		padding: 1.85rem 0.75rem 1.85rem 0;
@@ -3061,6 +3349,7 @@ const wavePacket = polyline(
 	.big-link__cta {
 		display: inline-flex;
 		align-items: center;
+		justify-self: end;
 		gap: 0.45rem;
 		color: var(--brand);
 		font-size: 0.9rem;
@@ -3272,6 +3561,10 @@ const wavePacket = polyline(
 	/* ---------- Responsive ---------- */
 
 	@media (max-width: 62rem) {
+		.wind-label {
+			display: none;
+		}
+
 		.features {
 			grid-template-columns: 1fr;
 		}
@@ -3329,6 +3622,7 @@ const wavePacket = polyline(
 		}
 
 		.big-link__cta {
+			justify-self: start;
 			grid-column: 2 / -1;
 		}
 	}
@@ -3364,39 +3658,34 @@ const wavePacket = polyline(
 
 		.compare__row {
 			grid-template-columns: 1fr 1fr;
-			gap: 0.7rem 0.9rem;
-			padding: 1.1rem 0;
 		}
 
-		.compare__label {
+		.compare__row > .compare__label {
 			grid-column: 1 / -1;
+			padding-block: 1rem 0.75rem;
+			font-weight: 600;
 		}
 
-		.compare__value {
+		.compare__row > .compare__value {
 			display: grid;
 			grid-template-columns: auto minmax(0, 1fr);
-			column-gap: 0.5rem;
-			row-gap: 0.2rem;
-			font-size: 0.9rem;
+			align-content: start;
+			align-items: start;
+			gap: 0.3rem 0.5rem;
+			padding-block: 0.75rem 1rem;
+			font-size: 0.94rem;
 		}
 
 		.compare__tag {
 			display: block;
 			grid-column: 1 / -1;
-			margin-bottom: -0.05rem;
 			color: var(--muted-deep);
-			font-family: var(--mono);
-			font-size: 0.62rem;
-			letter-spacing: 0.1em;
-			text-transform: uppercase;
+			font-size: 0.8rem;
+			font-weight: 400;
 		}
 
 		.compare__value--kp .compare__tag {
 			color: var(--accent-bright);
-		}
-
-		.compare__mark {
-			margin-top: 0;
 		}
 
 		.status__head {
@@ -3508,6 +3797,11 @@ const wavePacket = polyline(
 
 		.notes {
 			grid-template-columns: 1fr;
+		}
+
+		.emojis {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			row-gap: 0.9rem;
 		}
 
 		.pipeline {

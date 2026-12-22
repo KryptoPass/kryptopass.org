@@ -1,0 +1,590 @@
+---
+import Icon from './Icon.astro';
+import SheetStage from './SheetStage.astro';
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+	lang: Lang;
+}
+
+/* Two devices as twin wells on the page grid, joined by the encrypted channel: a
+ * double helix, one strand per direction. It is told through places, not protocols:
+ * both inside the house (LAN), the phone out in the street (direct connection) or in
+ * an office whose network needs a courier with sealed envelopes (TURN). What travels
+ * is readable on the devices and only there. Devices and buildings float level above
+ * the sheet, which only curves under them: that keeps their shapes straight. */
+const t = useTranslations(Astro.props.lang).sync;
+const placeIcons = ['home', 'tree', 'office'];
+---
+
+<div class="peer" data-peer data-reveal>
+	<SheetStage
+		alt={t.scene.alt}
+		play={t.scene.play}
+		pause={t.scene.pause}
+		data-peer-stage
+		data-labels={JSON.stringify(t.scene.labels)}
+		data-items={JSON.stringify(t.scene.items)}
+	/>
+	<div class="routes" role="group" aria-label={t.routesLabel}>
+		{
+			t.routes.map((route, i) => (
+				<button type="button" class:list={['route', i === 0 && 'is-current']} aria-pressed={i === 0 ? 'true' : 'false'} data-route>
+					<span class="route__place"><Icon name={placeIcons[i]} size={20} />{route.place}<span class="route__tag">{route.tag}</span></span>
+					<span class="route__title">{route.title}</span>
+					<span class="route__text">{route.text}</span>
+				</button>
+			))
+		}
+	</div>
+</div>
+
+<script>
+	import { BLUE, CIPHER, ICONS, KEYHOLE, LOCK, PALE, SHIELD, Sheet, clamp, smooth, type Point } from '../scripts/sheet';
+
+	type Spot = [number, number, number];
+
+	const ROUTE_S = 6.5; // time on each route while it rotates by itself
+	const TRAVEL_S = 6; // one packet, end to end
+	const PACKETS = 3; // in flight per direction
+	const TURNS = 5; // of the helix
+	const LAMP = '#fdbc4b'; // Breeze yellow
+
+	function setup(peer: HTMLElement) {
+		const stage = peer.querySelector<HTMLElement>('[data-peer-stage]')!;
+		const buttons = [...peer.querySelectorAll<HTMLButtonElement>('[data-route]')];
+		const labels: Record<'computer' | 'phone' | 'relay', string> = JSON.parse(stage.dataset.labels!);
+		const items: { kind: string; text: string }[] = JSON.parse(stage.dataset.items!);
+		const sheet = new Sheet(stage);
+		const { ctx, colors, project, onSheet } = sheet;
+		sheet.horizonY = 0.6;
+
+		let W = 0;
+		let H = 0;
+		let rem = 16;
+		let narrow = false;
+		let route = 0;
+		let chosen = false; // once someone picks a route it stops rotating
+		let since = 0;
+		const weights = [1, 0, 0]; // blend between routes, so the scene morphs
+
+		const select = (next: number) => {
+			route = next;
+			since = 0;
+			buttons.forEach((button, i) => {
+				button.classList.toggle('is-current', i === route);
+				button.setAttribute('aria-pressed', String(i === route));
+			});
+		};
+
+		const resize = () => {
+			({ W, H, rem } = sheet);
+			narrow = W < rem * 40;
+		};
+
+		// ---- Geometry
+		const depth = () => H * 0.17;
+		const spread = () => W * (weights[0] * (narrow ? 0.21 : 0.17) + (1 - weights[0]) * (narrow ? 0.26 : 0.28));
+		const ends = (): Point => [W / 2 - spread(), W / 2 + spread()];
+		/** Unit for devices and buildings, so they keep their proportions. */
+		const unit = () => H * 0.042;
+		/** Height at which everything floats, just above the flat sheet. */
+		const level = () => -H * 0.02;
+		const stand = (x: number): Point => {
+			const [px, py] = project(x, 0, level());
+			return [px, py];
+		};
+		const arrival = () => (sheet.clock % (TRAVEL_S / PACKETS)) / (TRAVEL_S / PACKETS);
+
+		const relief = (x: number, z: number) => {
+			let value = 0;
+			const age = arrival();
+			for (const end of ends()) {
+				const r = Math.hypot(x - end, z);
+				// Wide and shallow.
+				value += depth() / (1 + (r / (H * 0.36)) ** 2) ** 1.5;
+				const offset = (r - age * H * 0.75) / (H * 0.08);
+				if (Math.abs(offset) < 3) value -= H * 0.012 * (1 - age) * Math.exp(-(offset ** 2));
+			}
+			return value;
+		};
+
+		/** Middle of the channel at u in [0, 1], from the computer to the phone. */
+		const channel = (u: number): Spot => {
+			const [a, b] = ends();
+			const x = a + (b - a) * u;
+			const base = level() - unit() * 2.5;
+			const home = base - H * 0.03 * Math.sin(Math.PI * u);
+			const direct = base - H * 0.24 * Math.sin(Math.PI * u) ** 0.8;
+			const peak = 1 - Math.abs(2 * u - 1);
+			const relayed = base - H * 0.3 * peak ** 1.15;
+			return [x, 0, weights[0] * home + weights[1] * direct + weights[2] * relayed];
+		};
+
+		/** One strand of the helix around the channel. */
+		const strand = (u: number, side: number): Spot => {
+			const [x, z, y] = channel(u);
+			// Pinched at both devices and, when there is one, at the relay.
+			const relay = 1 - weights[2] * Math.exp(-(((u - 0.5) / 0.07) ** 2));
+			const radius = H * 0.04 * Math.sin(Math.PI * u) ** 0.6 * relay;
+			const phase = u * TURNS * Math.PI * 2 - sheet.clock * 1.4 + side * Math.PI;
+			return [x, z + radius * Math.sin(phase), y + radius * Math.cos(phase)];
+		};
+
+		// ---- Scene
+		const outline = (path: Path2D, alpha: number, fill = 0.1) => {
+			ctx.lineJoin = 'round';
+			ctx.lineCap = 'round';
+			ctx.fillStyle = colors.accent;
+			ctx.globalAlpha = alpha * fill;
+			ctx.fill(path);
+			ctx.strokeStyle = colors.brand;
+			ctx.lineWidth = 2;
+			ctx.globalAlpha = alpha * 0.85;
+			ctx.stroke(path);
+			ctx.globalAlpha = 1;
+		};
+
+		/** Home: holds both devices, then shrinks around the computer when the phone leaves. */
+		const drawHouse = () => {
+			const u = unit();
+			const home = weights[0];
+			const [a, b] = ends();
+			const mix = (small: number, large: number) => small + (large - small) * home;
+			const [x, floor] = stand(mix(a, (a + b) / 2));
+			const wide = mix(u * (narrow ? 3.9 : 4.6), (b - a) / 2 + u * (narrow ? 4 : 5.5));
+			const eaves = floor - mix(u * 5.6, H * 0.31);
+			const top = eaves - mix(u * 3, H * 0.17);
+			const over = u * 0.8;
+			const house = new Path2D();
+			house.moveTo(x - wide, eaves);
+			house.lineTo(x - wide, floor);
+			house.lineTo(x + wide, floor);
+			house.lineTo(x + wide, eaves);
+			house.lineTo(x, top);
+			house.closePath();
+			outline(house, 1, 0.12);
+			// Roof line with its overhang, and a chimney halfway up the right slope.
+			const slope = (eaves - top) / wide;
+			const chimney = x + wide * 0.5;
+			const roof = new Path2D();
+			roof.moveTo(x - wide - over, eaves + over * slope);
+			roof.lineTo(x, top);
+			roof.lineTo(x + wide + over, eaves + over * slope);
+			roof.moveTo(chimney, top + (chimney - x) * slope);
+			roof.lineTo(chimney, top + (chimney - x) * slope - u * 1.5);
+			roof.lineTo(chimney + u, top + (chimney - x) * slope - u * 1.5);
+			roof.lineTo(chimney + u, top + (chimney + u - x) * slope);
+			ctx.strokeStyle = colors.brand;
+			ctx.lineWidth = 3;
+			ctx.stroke(roof);
+			// Wi-Fi under the roof while everybody is home.
+			if (home > 0.02) {
+				const wy = top + H * 0.115;
+				ctx.strokeStyle = colors.accent;
+				for (let i = 0; i < 3; i++) {
+					const beat = (sheet.clock * 1.2 - i * 0.35) % 2;
+					ctx.globalAlpha = home * (0.45 + 0.55 * Math.max(0, 1 - Math.abs(beat - 0.5) * 2));
+					ctx.lineWidth = rem * 0.18;
+					ctx.beginPath();
+					ctx.arc(x, wy, u * (0.55 + i * 0.6), -Math.PI * 0.75, -Math.PI * 0.25);
+					ctx.stroke();
+				}
+				ctx.globalAlpha = home;
+				ctx.fillStyle = colors.accent;
+				ctx.beginPath();
+				ctx.arc(x, wy, u * 0.18, 0, Math.PI * 2);
+				ctx.fill();
+				ctx.globalAlpha = 1;
+			}
+		};
+
+		const drawStreet = () => {
+			if (weights[1] < 0.02) return;
+			const u = unit();
+			const [x, floor] = stand(ends()[1]);
+			// Everything to the right of the phone: the channel arrives from the left.
+			const tree = new Path2D();
+			const crown = u * (narrow ? 1.4 : 1.9);
+			const tx = x + u * (narrow ? 3.2 : 3.8);
+			tree.moveTo(tx, floor);
+			tree.lineTo(tx, floor - u * 3);
+			tree.moveTo(tx + crown, floor - u * 3 - crown);
+			tree.arc(tx, floor - u * 3 - crown, crown, 0, Math.PI * 2);
+			outline(tree, weights[1], 0.25);
+			const street = new Path2D();
+			street.moveTo(x - u * 2.6, floor);
+			street.lineTo(x + u * (narrow ? 4.8 : 8), floor);
+			const lx = x + u * 7.2;
+			const lamp = floor - u * 7;
+			if (!narrow) {
+				street.moveTo(lx, floor);
+				street.lineTo(lx, lamp + u * 0.9);
+				street.quadraticCurveTo(lx, lamp, lx - u * 1.1, lamp);
+			}
+			outline(street, weights[1], 0);
+			if (narrow) return;
+			ctx.globalAlpha = weights[1];
+			ctx.fillStyle = LAMP;
+			ctx.shadowColor = LAMP;
+			ctx.shadowBlur = rem;
+			ctx.beginPath();
+			ctx.arc(lx - u * 1.3, lamp + u * 0.2, u * 0.32, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.shadowBlur = 0;
+			ctx.globalAlpha = 1;
+		};
+
+		const drawOffice = () => {
+			if (weights[2] < 0.02) return;
+			const u = unit();
+			const [x, floor] = stand(ends()[1]);
+			const width = u * (narrow ? 6.8 : 8);
+			const height = u * 9.8;
+			const left = x - width / 2;
+			const top = floor - height;
+			const tower = new Path2D();
+			tower.rect(left, top, width, height);
+			// A flat roof with its ledge and an antenna, so it does not read as a box.
+			tower.rect(left - u * 0.35, top - u * 0.5, width + u * 0.7, u * 0.5);
+			tower.moveTo(left + width * 0.75, top - u * 0.5);
+			tower.lineTo(left + width * 0.75, top - u * 1.5);
+			outline(tower, weights[2], 0.12);
+			ctx.fillStyle = LAMP;
+			for (let row = 0; row < 3; row++) {
+				for (let column = 0; column < 4; column++) {
+					// Some lights are on, some are off; always the same ones.
+					ctx.globalAlpha = weights[2] * ((row * 3 + column * 5) % 4 ? 0.22 : 0.85);
+					const cell = width / 4;
+					ctx.fillRect(left + cell * (column + 0.28), top + u * (0.9 + row * 1.4), cell * 0.44, u * 0.75);
+				}
+			}
+			ctx.globalAlpha = 1;
+		};
+
+		const label = (text: string, x: number, y: number, alpha = 1, strong = false) => {
+			ctx.globalAlpha = alpha;
+			ctx.font = `600 ${rem * (strong ? 0.9 : 0.8)}px ${colors.mono}`;
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			ctx.fillStyle = strong ? colors.text : colors.brand;
+			ctx.fillText(text, x, y);
+			ctx.globalAlpha = 1;
+		};
+
+		const drawChannel = () => {
+			const parts = 110;
+			ctx.lineCap = 'round';
+			for (const [width, alpha] of [[rem * 0.5, 0.1], [2, 0.9]]) {
+				for (const side of [0, 1]) {
+					ctx.beginPath();
+					for (let i = 0; i <= parts; i++) {
+						const [x, y] = project(...strand(i / parts, side));
+						if (i) ctx.lineTo(x, y);
+						else ctx.moveTo(x, y);
+					}
+					ctx.strokeStyle = side ? colors.brand : colors.accent;
+					ctx.lineWidth = width;
+					ctx.globalAlpha = alpha * (side ? 0.6 : 1);
+					ctx.stroke();
+				}
+			}
+			ctx.globalAlpha = 1;
+		};
+
+		const drawPackets = (chips: boolean) => {
+			const speaker = Math.floor(sheet.clock / TRAVEL_S) % 2;
+			for (const side of [0, 1]) {
+				for (let i = 0; i < PACKETS; i++) {
+					const trip = (sheet.clock / TRAVEL_S + i / PACKETS) % 1;
+					const u = side ? 1 - trip : trip;
+					const fade = Math.min(smooth(trip / 0.08), smooth((1 - trip) / 0.08));
+					const [x, y, s] = project(...strand(u, side));
+					if (!chips) {
+						ctx.globalAlpha = fade;
+						ctx.fillStyle = PALE;
+						ctx.shadowColor = colors.accent;
+						ctx.shadowBlur = rem * 0.9;
+						ctx.beginPath();
+						ctx.arc(x, y, rem * 0.26 * s, 0, Math.PI * 2);
+						ctx.fill();
+						ctx.shadowBlur = 0;
+						ctx.lineWidth = 2;
+						ctx.strokeStyle = colors.accent;
+						ctx.stroke();
+						continue;
+					}
+					// One packet at a time shows its content, taking turns between the devices:
+					// readable at both ends, not on the way.
+					if (i || side !== speaker) continue;
+					// Out of the relay's way; narrow screens have no room beside it.
+					const clear = 1 - weights[2] * (narrow ? 1 : 1 - smooth((Math.abs(u - 0.5) - 0.12) / 0.06));
+					const shown = clear * Math.min(smooth((trip - 0.07) / 0.06), smooth((0.93 - trip) / 0.06));
+					if (shown <= 0) continue;
+					ctx.globalAlpha = shown;
+					const size = rem * (narrow ? 0.78 : 0.9);
+					// Always above the devices, never over them.
+					const bottom = Math.min(y - size * 1.1, stand(W / 2)[1] - unit() * 5.4);
+					const item = items[side];
+					const hidden = Math.min(clamp((trip - 0.2) / 0.09), clamp((0.8 - trip) / 0.09));
+					const turned = Math.round(hidden * item.text.length);
+					const text = CIPHER.slice(side * 9, side * 9 + turned) + item.text.slice(turned);
+					sheet.drawChip(x, bottom, size, text, hidden > 0.5 ? LOCK : ICONS[item.kind], hidden > 0.5, W * 0.05);
+				}
+			}
+			ctx.globalAlpha = 1;
+		};
+
+		const drawRelay = () => {
+			if (weights[2] < 0.02) return;
+			const [x, y] = project(...channel(0.5));
+			const w = rem * 4;
+			const size = rem * 2.7;
+			const left = x - w / 2;
+			const top = y - size / 2;
+			ctx.globalAlpha = weights[2];
+			ctx.beginPath();
+			ctx.roundRect(left, top, w, size, 4);
+			ctx.fillStyle = PALE;
+			ctx.shadowColor = colors.accent;
+			ctx.shadowBlur = rem;
+			ctx.fill();
+			ctx.shadowBlur = 0;
+			ctx.lineWidth = 2;
+			ctx.lineJoin = 'round';
+			ctx.strokeStyle = BLUE;
+			ctx.stroke();
+			ctx.beginPath();
+			ctx.moveTo(left, top + 2);
+			ctx.lineTo(x, top + size * 0.58);
+			ctx.lineTo(left + w, top + 2);
+			ctx.stroke();
+			// Sealed with the KryptoPass shield.
+			drawShield(x, top + size * 0.58, rem * 1.5, true);
+			ctx.globalAlpha = 1;
+			// Below the point where both strands leave the relay, so they do not cross it.
+			// Narrow screens have no room; the card says the same.
+			if (!narrow) label(labels.relay, x, y + size / 2 + rem * 4.8, weights[2]);
+		};
+
+		const drawShield = (x: number, y: number, size: number, dark = false) => {
+			ctx.save();
+			ctx.translate(x, y);
+			ctx.scale(size / 85, size / 85);
+			ctx.translate(-64, -64.5);
+			ctx.fillStyle = dark ? BLUE : PALE;
+			ctx.fill(SHIELD);
+			ctx.fillStyle = dark ? PALE : BLUE;
+			ctx.fill(KEYHOLE);
+			ctx.restore();
+		};
+
+		/** Light falling from each floating device onto its well. */
+		const drawBeams = () => {
+			const u = unit();
+			for (const end of ends()) {
+				const [x, y] = stand(end);
+				const [, bottom] = onSheet(end, 0);
+				// Same colour at both stops: `transparent` would fade through grey.
+				const beam = ctx.createLinearGradient(0, y, 0, bottom);
+				beam.addColorStop(0, `${colors.accent}73`);
+				beam.addColorStop(1, `${colors.accent}00`);
+				ctx.fillStyle = beam;
+				ctx.beginPath();
+				ctx.moveTo(x - u * 2, y);
+				ctx.lineTo(x + u * 2, y);
+				ctx.lineTo(x + u * 4, bottom);
+				ctx.lineTo(x - u * 4, bottom);
+				ctx.fill();
+			}
+		};
+
+		/** Both devices weigh the same on purpose: neither is the other's client. */
+		const drawDevices = () => {
+			const u = unit();
+			const [a, b] = ends();
+			const slab = (x: number, y: number, w: number, h: number, radius: number, fill: string, glow = 0) => {
+				ctx.beginPath();
+				ctx.roundRect(x, y, w, h, radius);
+				ctx.fillStyle = fill;
+				ctx.shadowColor = colors.accent;
+				ctx.shadowBlur = glow;
+				ctx.fill();
+				ctx.shadowBlur = 0;
+			};
+			/** Pale frame with the blue screen inside. */
+			const screen = (x: number, y: number, w: number, h: number, glow: number) => {
+				const frame = u * 0.17;
+				slab(x, y, w, h, u * 0.4, PALE, glow);
+				slab(x + frame, y + frame, w - frame * 2, h - frame * 2, u * 0.25, BLUE);
+			};
+			const glow = rem * (0.5 + 0.8 * (1 - arrival()));
+			const edge = u * 0.1; // clear of the floor line
+			{
+				const [x, floor] = stand(a);
+				const y = floor - edge;
+				screen(x - u * 2.8, y - u * 4.4, u * 5.6, u * 4, glow);
+				drawShield(x, y - u * 2.4, u * 2.3);
+				// Base, seen from the front, with the notch to open the lid.
+				ctx.beginPath();
+				ctx.moveTo(x - u * 3.5, y - u * 0.5);
+				ctx.lineTo(x + u * 3.5, y - u * 0.5);
+				ctx.lineTo(x + u * 3.1, y);
+				ctx.lineTo(x - u * 3.1, y);
+				ctx.closePath();
+				ctx.fillStyle = PALE;
+				ctx.strokeStyle = BLUE;
+				ctx.lineWidth = 1;
+				ctx.fill();
+				ctx.stroke();
+				slab(x - u * 0.6, y - u * 0.5, u * 1.2, u * 0.18, u * 0.08, BLUE);
+			}
+			{
+				const [x, floor] = stand(b);
+				const y = floor - edge;
+				screen(x - u * 1.35, y - u * 4.8, u * 2.7, u * 4.8, glow);
+				drawShield(x, y - u * 2.5, u * 1.7);
+				slab(x - u * 0.4, y - u * 4.4, u * 0.8, u * 0.14, u * 0.07, PALE);
+				slab(x - u * 0.5, y - u * 0.5, u, u * 0.14, u * 0.07, PALE);
+			}
+			for (const [end, text] of [[a, labels.computer], [b, labels.phone]] as const) {
+				const [x, floor] = stand(end);
+				label(text, x, floor + rem * 1.2, 1, true);
+			}
+		};
+
+		const paint = (dt: number) => {
+			if (sheet.playing && !chosen) {
+				since += dt;
+				if (since > ROUTE_S) select((route + 1) % buttons.length);
+			}
+			const step = sheet.playing ? 1 - Math.exp(-dt * 4) : 1;
+			weights.forEach((weight, i) => {
+				weights[i] = weight + ((i === route ? 1 : 0) - weight) * step;
+			});
+			peer.style.setProperty('--turn', String(chosen || !sheet.playing ? 1 : clamp(since / ROUTE_S)));
+
+			const reach = H * 0.62;
+			for (const end of ends()) {
+				sheet.drawLight(end, reach, (r) => {
+					const edge = 1 - r / reach;
+					const offset = (r - arrival() * H * 0.75) / (H * 0.07);
+					return 0.26 * edge ** 2 + 0.12 * (1 - arrival()) * edge * Math.exp(-(offset ** 2));
+				});
+			}
+			sheet.drawMesh(W / 2);
+			drawBeams();
+			drawHouse();
+			drawStreet();
+			drawOffice();
+			drawChannel();
+			drawPackets(false);
+			drawDevices();
+			drawPackets(true);
+			drawRelay();
+		};
+
+		buttons.forEach((button, i) =>
+			button.addEventListener('click', () => {
+				chosen = true;
+				select(i);
+				if (!sheet.playing) sheet.draw();
+			}),
+		);
+		sheet.mount({ relief, depth, resize, paint });
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-peer]').forEach(setup);
+</script>
+
+<style>
+	/* The scene has a sky (roofs, the courier), so it needs a bit more height. */
+	.peer :global(.stage__canvas) {
+		height: clamp(20rem, 38vw, 31rem);
+		--fade-top: 7%;
+	}
+
+	.routes {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: clamp(0.75rem, 1.6vw, 1.25rem);
+	}
+
+	.route {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		overflow: hidden;
+		padding: 1.25rem 1.35rem 1.4rem;
+		border: 1px solid var(--line);
+		border-radius: var(--r);
+		background: var(--surface);
+		color: var(--text);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+		transition:
+			border-color 0.2s ease,
+			background-color 0.2s ease;
+	}
+
+	.route:hover {
+		border-color: var(--accent);
+	}
+
+	.route.is-current {
+		border-color: var(--accent);
+		background: var(--tint);
+	}
+
+	/* Time left on this route; full once it has been picked by hand. */
+	.route.is-current::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto;
+		height: 3px;
+		background: var(--accent);
+		transform: scaleX(var(--turn, 1));
+		transform-origin: left;
+	}
+
+	.route__place {
+		display: flex;
+		width: 100%;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--brand);
+		font-size: 0.95rem;
+		font-weight: 600;
+	}
+
+	.route__tag {
+		margin-left: auto;
+		color: var(--muted);
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		font-weight: 500;
+	}
+
+	.route__title {
+		margin-top: 0.5rem;
+		font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: -0.015em;
+	}
+
+	.route__text {
+		margin-top: 0.45rem;
+		color: var(--muted);
+		font-size: 0.95rem;
+		line-height: 1.55;
+	}
+
+	@media (max-width: 44rem) {
+		.routes {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

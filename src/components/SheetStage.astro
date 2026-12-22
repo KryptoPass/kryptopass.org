@@ -1,0 +1,72 @@
+---
+/* Canvas and play/pause button for a scene driven by scripts/sheet.ts. */
+interface Props {
+	alt: string;
+	play: string;
+	pause: string;
+	[attribute: `data-${string}`]: unknown;
+}
+
+const { alt, play, pause, ...data } = Astro.props;
+---
+
+<div class="stage" data-grid-void {...data}>
+	<canvas class="stage__canvas" data-sheet-canvas role="img" aria-label={alt}></canvas>
+	<button type="button" class="stage__toggle" data-sheet-toggle data-play={play} data-pause={pause} aria-label={pause} title={pause}>
+		<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+			<path class="i-play" d="M4 2.5v11l9-5.5z"></path>
+			<path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z"></path>
+		</svg>
+	</button>
+</div>
+
+<style>
+	.stage {
+		position: relative;
+		margin-top: clamp(1.5rem, 3vw, 2.5rem);
+	}
+
+	.stage__canvas {
+		display: block;
+		width: 100%;
+		height: clamp(18rem, 34vw, 27rem);
+		-webkit-mask-image:
+			linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent),
+			linear-gradient(transparent, #000 var(--fade-top, 22%), #000 82%, transparent);
+		-webkit-mask-composite: source-in;
+		mask-image:
+			linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent),
+			linear-gradient(transparent, #000 var(--fade-top, 22%), #000 82%, transparent);
+		mask-composite: intersect;
+	}
+
+	.stage__toggle {
+		position: absolute;
+		left: 0;
+		bottom: 0.75rem;
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
+		border: 1px solid var(--line);
+		border-radius: var(--r-sm);
+		background: var(--surface);
+		color: var(--muted);
+		cursor: pointer;
+	}
+
+	.stage__toggle:hover {
+		border-color: var(--accent);
+		color: var(--text);
+	}
+
+	.stage:not(.is-playing) .i-pause,
+	.stage.is-playing .i-play {
+		display: none;
+	}
+
+	:global(html:not(.js)) .stage {
+		display: none;
+	}
+</style>
