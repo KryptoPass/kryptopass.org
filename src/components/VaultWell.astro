@@ -68,7 +68,7 @@ const t = useTranslations(Astro.props.lang).security.well;
 		const horizon = () => Math.min(W * (narrow ? 0.25 : 0.21), H * 0.62);
 		const depth = () => H * 0.56;
 
-		const wellDrop = (r: number) => depth() / Math.sqrt(1 + (r / (H * 0.17)) ** 2);
+		const wellDrop = (r: number) => depth() / Math.sqrt(1 + (r / (H * 0.2)) ** 2);
 
 		/** Ages, in seconds, of the landings that are still rippling. */
 		const rippleAges = () => {
@@ -160,12 +160,14 @@ const t = useTranslations(Astro.props.lang).security.well;
 			ctx.globalAlpha = 1;
 		};
 
+		/** The vault hovers inside the well: sized with it and clear of its bottom, so it
+		 *  never pokes through the sheet on small screens. */
 		const drawVault = () => {
 			const [x, y, s] = project(centreX(), 0, depth());
 			const landed = ripples.length ? Math.max(0, 1 - ripples[0] / 0.5) : 0;
-			const size = rem * 4 * s * (1 + landed * 0.12);
+			const size = H * 0.17 * s * (1 + landed * 0.12);
 			ctx.save();
-			ctx.translate(x, y - size * 0.35);
+			ctx.translate(x, y - size * 0.72);
 			ctx.scale(size / 85, size / 85);
 			ctx.translate(-64, -64.5);
 			ctx.shadowColor = colors.accent;

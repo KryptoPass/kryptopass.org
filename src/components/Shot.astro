@@ -1,0 +1,18 @@
+---
+interface Props {
+	/** Path of the dark capture; the light one sits next to it as `<name>-light.<ext>`. */
+	src: string;
+	alt: string;
+	width: number;
+	height: number;
+	class?: string;
+}
+
+/* App capture that follows the page theme. Both are lazy, so the browser only fetches
+ * the one on display. Themes can be picked by hand, which rules out <picture>. */
+const { src, class: className, ...rest } = Astro.props;
+const light = src.replace(/(\.\w+)$/, '-light$1');
+---
+
+<img src={src} class:list={['on-dark', className]} loading="lazy" decoding="async" draggable="false" {...rest} />
+<img src={light} class:list={['on-light', className]} loading="lazy" decoding="async" draggable="false" {...rest} />

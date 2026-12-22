@@ -45,3 +45,15 @@ determinista y no toca la bóveda ni el llavero.
 En la web, el panel ensaya solo el `<video>` activo cuando está visible y
 `prefers-reduced-motion` está desactivado; con movimiento reducido o sin JS se
 queda el póster.
+
+## Tema claro y oscuro
+
+Cada captura tiene su pareja: `nombre.webp` (oscura) y `nombre-light.webp`
+(clara). `Shot.astro` y `Clip.astro` ponen las dos y el CSS muestra la del tema
+activo; el navegador solo descarga la imagen visible.
+
+Las del carrusel (`public/media/showcase/`) y las claras de `preview/` salen de
+la app completa, arrancada con `bwrap` en una sesión aislada: carpeta personal
+ficticia (`/home/alex`), llavero y D-Bus propios, un KWin virtual y los datos de
+demostración. Nunca se capturan desde el perfil real, porque las rutas y los
+nombres acaban publicados.

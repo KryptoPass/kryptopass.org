@@ -220,7 +220,7 @@ const en: typeof es = {
 			'When Git, SSH or another program asks for your key, you see who is asking and why. Answer on your computer or your phone.',
 		honestTitle: 'Upfront about the details',
 		honestText:
-			"Names, folders and recipients' fingerprints stay as unencrypted metadata on each device. That is what lets you list and search the vault without decrypting all of it.",
+			'Names, folders and everything searchable are encrypted too: while the vault is locked, nothing is listed. What does stay visible on your disk is the structure: how many items there are, when they changed, which keys they are encrypted for, and website icons, which can reveal where you have an account.',
 	},
 	sync: {
 		index: '04',

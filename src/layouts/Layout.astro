@@ -267,6 +267,29 @@ const software = {
 		border-radius: 2px;
 	}
 
+	/* Captures of the app come in pairs: show the one that matches the theme. */
+	.on-dark {
+		display: none !important;
+	}
+
+	:root[data-theme='dark'] .on-dark {
+		display: block !important;
+	}
+
+	:root[data-theme='dark'] .on-light {
+		display: none !important;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme='light']) .on-dark {
+			display: block !important;
+		}
+
+		:root:not([data-theme='light']) .on-light {
+			display: none !important;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		html {
 			scroll-behavior: auto;
@@ -276,7 +299,11 @@ const software = {
 		*::before,
 		*::after {
 			animation-duration: 0.01ms !important;
+			animation-delay: 0s !important;
+			/* Otherwise endless animations would keep flickering at full speed. */
+			animation-iteration-count: 1 !important;
 			transition-duration: 0.01ms !important;
+			transition-delay: 0s !important;
 		}
 	}
 </style>

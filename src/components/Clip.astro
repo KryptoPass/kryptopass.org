@@ -1,0 +1,28 @@
+---
+interface Props {
+	/** Name of the clip in /media/preview; the light one ends in `-light`. */
+	name: string;
+}
+
+/* Muted loop of the app that follows the page theme; Landing plays the one on display. */
+const { name } = Astro.props;
+---
+
+{
+	['', '-light'].map((suffix) => (
+		<video
+			class:list={['preview__media', suffix ? 'on-light' : 'on-dark']}
+			data-preview-video
+			muted
+			loop
+			playsinline
+			preload="none"
+			poster={`/media/preview/${name}-poster${suffix}.webp`}
+			width="880"
+			height="540"
+		>
+			<source src={`/media/preview/${name}${suffix}.webm`} type="video/webm" />
+			<source src={`/media/preview/${name}${suffix}.mp4`} type="video/mp4" />
+		</video>
+	))
+}

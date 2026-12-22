@@ -218,7 +218,7 @@ const es = {
 			'Cuando Git, SSH u otro programa pide tu clave, ves quién la pide y para qué. Respondes en el equipo o en el móvil.',
 		honestTitle: 'Claro con los detalles',
 		honestText:
-			'Los nombres, las carpetas y las huellas de los destinatarios quedan como metadatos sin cifrar en cada dispositivo. Es lo que permite listar y buscar la bóveda sin descifrarla entera.',
+			'Los nombres, las carpetas y lo que se puede buscar también van cifrados: con la bóveda cerrada no se lista nada. Lo que sí queda a la vista en tu disco es la estructura: cuántos elementos hay, cuándo cambiaron, para qué claves están cifrados y los iconos de las webs, que pueden revelar dónde tienes cuenta.',
 	},
 	sync: {
 		index: '04',

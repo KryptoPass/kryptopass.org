@@ -1,8 +1,10 @@
 ---
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import Clip from './Clip.astro';
 import Icon from './Icon.astro';
 import PeerLink from './PeerLink.astro';
+import Shot from './Shot.astro';
 import VaultBlueprint from './VaultBlueprint.astro';
 import VaultWell from './VaultWell.astro';
 import { otherLang, switchLocalePath, useTranslations, type Lang } from '../i18n';
@@ -333,15 +335,7 @@ const formulas = [
 								aria-label={`${i + 1} / ${t.showcase.slides.length}: ${item.title}`}
 							>
 								<div class="carousel__frame">
-									<img
-										src={item.image}
-										alt={item.alt}
-										width="1370"
-										height="805"
-										loading={i === 0 ? 'eager' : 'lazy'}
-										decoding="async"
-										draggable="false"
-									/>
+									<Shot src={item.image} alt={item.alt} width={1366} height={806} />
 								</div>
 								<figcaption class="carousel__caption">
 									<span class="carousel__counter" aria-hidden="true">
@@ -392,85 +386,22 @@ const formulas = [
 					<div class="preview" data-preview data-reveal style="--d: 180ms" aria-hidden="true" data-gravity="0.9">
 						<div class="preview__slides">
 							<figure class="preview__slide is-active" data-preview-slide="0">
-								<video
-									class="preview__media"
-									data-preview-video
-									muted
-									loop
-									playsinline
-									preload="none"
-									poster="/media/preview/vault-poster.webp"
-									width="880"
-									height="540"
-								>
-									<source src="/media/preview/vault.webm" type="video/webm" />
-									<source src="/media/preview/vault.mp4" type="video/mp4" />
-								</video>
+								<Clip name="vault" />
 							</figure>
 							<figure class="preview__slide" data-preview-slide="1">
-								<img
-									class="preview__media"
-									src="/media/preview/keys.webp"
-									width="880"
-									height="540"
-									alt=""
-									loading="lazy"
-									decoding="async"
-								/>
+								<Shot class="preview__media" src="/media/preview/keys.webp" alt="" width={880} height={540} />
 							</figure>
 							<figure class="preview__slide" data-preview-slide="2">
-								<img
-									class="preview__media"
-									src="/media/preview/backup.webp"
-									width="880"
-									height="540"
-									alt=""
-									loading="lazy"
-									decoding="async"
-								/>
+								<Shot class="preview__media" src="/media/preview/backup.webp" alt="" width={880} height={540} />
 							</figure>
 							<figure class="preview__slide" data-preview-slide="3">
-								<video
-									class="preview__media"
-									data-preview-video
-									muted
-									loop
-									playsinline
-									preload="none"
-									poster="/media/preview/search-poster.webp"
-									width="880"
-									height="540"
-								>
-									<source src="/media/preview/search.webm" type="video/webm" />
-									<source src="/media/preview/search.mp4" type="video/mp4" />
-								</video>
+								<Clip name="search" />
 							</figure>
 							<figure class="preview__slide" data-preview-slide="4">
-								<video
-									class="preview__media"
-									data-preview-video
-									muted
-									loop
-									playsinline
-									preload="none"
-									poster="/media/preview/lock-poster.webp"
-									width="880"
-									height="540"
-								>
-									<source src="/media/preview/lock.webm" type="video/webm" />
-									<source src="/media/preview/lock.mp4" type="video/mp4" />
-								</video>
+								<Clip name="lock" />
 							</figure>
 							<figure class="preview__slide" data-preview-slide="5">
-								<img
-									class="preview__media"
-									src="/media/preview/plasma.webp"
-									width="880"
-									height="540"
-									alt=""
-									loading="lazy"
-									decoding="async"
-								/>
+								<Shot class="preview__media" src="/media/preview/plasma.webp" alt="" width={880} height={540} />
 							</figure>
 						</div>
 					</div>
@@ -1039,13 +970,18 @@ const formulas = [
 		previewVideos.forEach((video) => {
 			const slide = video.closest<HTMLElement>('[data-preview-slide]');
 			const owner = Number(slide?.dataset.previewSlide ?? '-1');
-			if (owner === activeFeature && previewVisible && !reduceMotion.matches && !document.hidden) {
+			// Each clip comes in light and dark; only the one for the current theme is shown.
+			const shown = getComputedStyle(video).display !== 'none';
+			if (shown && owner === activeFeature && previewVisible && !reduceMotion.matches && !document.hidden) {
 				void video.play().catch(() => {});
 			} else {
 				video.pause();
 			}
 		});
 	}
+
+	new MutationObserver(syncPreviewVideos).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+	window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncPreviewVideos);
 
 	function setFeature(index: number) {
 		if (index === activeFeature) return;
@@ -2409,14 +2345,14 @@ const formulas = [
 		position: relative;
 		overflow: hidden;
 		width: 100%;
-		aspect-ratio: 1370 / 805;
+		aspect-ratio: 1366 / 806;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--r);
 		background: #202326;
 		box-shadow: var(--shadow);
 	}
 
-	.carousel__frame img {
+	.carousel__frame :global(img) {
 		display: block;
 		width: 100%;
 		height: 100%;
@@ -2656,7 +2592,7 @@ const formulas = [
 			transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
-	.preview__media {
+	.preview :global(.preview__media) {
 		display: block;
 		width: 100%;
 		height: auto;
@@ -2665,7 +2601,7 @@ const formulas = [
 		background: #202326;
 	}
 
-	.preview__slide video.preview__media {
+	.preview__slide :global(video.preview__media) {
 		pointer-events: none;
 	}
 
