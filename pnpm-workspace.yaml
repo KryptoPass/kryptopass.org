@@ -1,0 +1,8 @@
+allowBuilds:
+  esbuild: false
+  workerd: false
+# Build tools with known flaws that astro and wrangler have not updated yet.
+overrides:
+  domutils@3: ^4.1.2
+  css-what@7: ^8.1.0
+  undici@8: ^8.14.1
